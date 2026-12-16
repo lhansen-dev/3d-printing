@@ -5,7 +5,7 @@ driven by [Claude Code](https://claude.com/claude-code): `CLAUDE.md` holds the w
 FDM design rules learned so far, so you can ask for a part in plain words and get back a sliced, estimated `.3mf`.
 
 It also holds a full build: a handwired, split-unibody **Dactyl keyboard** (CAD mods, wiring plan, ZMK firmware and an
-assembly guide).
+[assembly guide](https://lhansen-dev.github.io/3d-printing/projects/dactyl_keeb/assembly-guide.html)).
 
 ## Setup
 
@@ -66,7 +66,7 @@ printable parts: split in two to fit the bed, magnets and alignment nubs instead
 SuperMini nRF52840, and a wrist rest that follows the case.
 
 - `assembly-guide.html`: the step-by-step build manual, with a true-scale wiring map, cut list, pinout and a keymap
-  cheatsheet for blank keycaps. Download it and open it in a browser.
+  cheatsheet for blank keycaps. [Open it online](https://lhansen-dev.github.io/3d-printing/projects/dactyl_keeb/assembly-guide.html).
 - `mods.py` regenerates the parts; `wiring.py` plans the matrix wiring from the CAD.
 - `zmk/`: the ZMK shield and keymap (`sh zmk/build.sh`, needs Docker) and a key tester page.
 - `STATUS.md`: what was printed, what went wrong and what to do differently.
