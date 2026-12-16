@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+models/*/out/
+*.patching
+projects/**/out/
+result.json
+
+# Local only: third-party downloads that aren't ours to share
+projects/scratch/
+projects/dactyl_keeb/1u *keycap.step

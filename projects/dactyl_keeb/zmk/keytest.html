@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Dactyl key test</title>
+<style>
+body{font:15px -apple-system,sans-serif;background:#16181d;color:#e6e6e6;margin:30px}
+table{border-collapse:separate;border-spacing:5px}
+td{width:58px;height:46px;text-align:center;border-radius:7px;background:#2a2e37;color:#9aa0ab;font-weight:600;position:relative}
+td.L{box-shadow:inset 0 -3px #4a7bd8} td.R{box-shadow:inset 0 -3px #d84a8f}
+td.e{background:none;box-shadow:none}
+td.ok{background:#2f9e57;color:#fff}
+td small{position:absolute;bottom:2px;right:4px;font-size:9px;font-weight:400;opacity:.7}
+th{color:#6b717c;font-weight:500;font-size:12px}
+#st{font-size:20px;margin:14px 0} #last{color:#9aa0ab}
+button{font:inherit;padding:4px 12px}
+#rec.on{background:#c0392b;color:#fff;border:0}
+body.paused table{opacity:.85}
+#mode{font-weight:600;margin-left:10px}
+</style></head><body>
+<h2>Dactyl unibody key test</h2>
+<p>Click this page first, then press every key. Green means it worked. Test <b>fn</b> by holding it and pressing <b>`</b> (gives Esc).<br>
+Blue underline = left half, pink = right half. Cmd+Q and Cmd+Tab are still caught by macOS, so press Cmd keys on their own.</p>
+<div id="st"></div><div id="last">last: —</div><p><button id="rec" class="on">● Recording</button> <button id="rs">Reset</button><span id="mode"></span></p>
+<table id="t"></table>
+<script>
+const M=[
+['` Backquote','1 Digit1','2 Digit2','3 Digit3','4 Digit4','5 Digit5','6 Digit6','7 Digit7','8 Digit8','9 Digit9','0 Digit0','- Minus'],
+['tab Tab','q KeyQ','w KeyW','e KeyE','r KeyR','t KeyT','y KeyY','u KeyU','i KeyI','o KeyO','p KeyP','= Equal'],
+['caps CapsLock','a KeyA','s KeyS','d KeyD','f KeyF','g KeyG','h KeyH','j KeyJ','k KeyK','l KeyL','; Semicolon','\\ Backslash'],
+['shift ShiftLeft','z KeyZ','x KeyX','c KeyC','v KeyV','b KeyB','n KeyN','m KeyM',', Comma','. Period','/ Slash','shift ShiftRight'],
+[null,'spc Space','← ArrowLeft','→ ArrowRight','alt AltLeft','cmd MetaLeft','cmd MetaRight','alt AltRight','[ BracketLeft','] BracketRight','entr Enter',null],
+[null,null,null,'del Backspace',null,'ctrl ControlLeft','ctrl ControlRight',null,'fn FN',null,null,null]];
+const FN=new Set(['Escape','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Quote','ArrowUp','ArrowDown','Home','End','Delete']);
+const cell={};let n=0;
+const t=document.getElementById('t');
+t.innerHTML='<tr><th></th>'+[...Array(12)].map((_,c)=>`<th>C${c}</th>`).join('')+'</tr>'+M.map((r,i)=>`<tr><th>R${i}</th>`+r.map((k,c)=>{
+  if(!k)return'<td class="e"></td>';n++;const[l,code]=k.split(' ');return`<td id="${code}" class="${c<6?'L':'R'}">${l}<small>R${i}C${c}</small></td>`}).join('')+'</tr>').join('');
+const st=document.getElementById('st'),last=document.getElementById('last');
+function upd(){const ok=document.querySelectorAll('td.ok').length;st.textContent=`${ok} / ${n} keys OK`+(ok===n?' — all good!':'')}
+let rec=true;
+const rb=document.getElementById('rec'),md=document.getElementById('mode');
+function setRec(v){rec=v;rb.classList.toggle('on',v);rb.textContent=v?'● Recording':'▶ Resume';document.body.classList.toggle('paused',!v);md.textContent=v?'':'Paused: keys are ignored, take your screenshot (Cmd+Shift+4)'}
+rb.onclick=()=>{setRec(!rec);rb.blur()};
+function hit(e){if(!rec)return;e.preventDefault();const code=FN.has(e.code)?'FN':e.code;const td=document.getElementById(code);
+  if(td)td.classList.add('ok');last.textContent='last: '+e.code+(td?' → '+td.querySelector('small').textContent:'');upd()}
+addEventListener('keydown',hit);addEventListener('keyup',e=>{if(e.code==='CapsLock')hit(e)});
+document.getElementById('rs').onclick=()=>{document.querySelectorAll('td.ok').forEach(x=>x.classList.remove('ok'));upd()};
+upd();
+</script></body></html>

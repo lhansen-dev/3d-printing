@@ -1,0 +1,49 @@
+/* Dactyl unibody keymap. Base layer follows the keycap legends from the Cosmos export;
+ * "del" is the Mac delete key (backspace). The layout has no Esc or ' key, so they are on the fn layer.
+ * fn layer: ` = Esc, number row = F1..F12, ; = ', I/J/K/L = arrows, <-/-> = Home/End,
+ *           del = forward delete, tab = bootloader (mounts the USB drive for reflashing),
+ *           \ = unlock ZMK Studio. Edit live at https://zmk.studio (Chrome); 3 spare layers are reserved for it. */
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        base {
+            display-name = "Base";
+            bindings = <
+&kp GRAVE  &kp N1 &kp N2   &kp N3    &kp N4   &kp N5   &kp N6   &kp N7   &kp N8    &kp N9   &kp N0   &kp MINUS
+&kp TAB    &kp Q  &kp W    &kp E     &kp R    &kp T    &kp Y    &kp U    &kp I     &kp O    &kp P    &kp EQUAL
+&kp CAPS   &kp A  &kp S    &kp D     &kp F    &kp G    &kp H    &kp J    &kp K     &kp L    &kp SEMI &kp BSLH
+&kp LSHFT  &kp Z  &kp X    &kp C     &kp V    &kp B    &kp N    &kp M    &kp COMMA &kp DOT  &kp FSLH &kp RSHFT
+           &kp SPACE &kp LEFT &kp RIGHT &kp LALT &kp LGUI &kp RGUI &kp RALT &kp LBKT &kp RBKT &kp RET
+                              &kp BSPC           &kp LCTRL &kp RCTRL        &mo 1
+            >;
+        };
+
+        fn {
+            display-name = "Fn";
+            bindings = <
+&kp ESC     &kp F1 &kp F2   &kp F3    &kp F4   &kp F5   &kp F6   &kp F7   &kp F8    &kp F9    &kp F10  &kp F11
+&bootloader &trans &trans   &trans    &trans   &trans   &trans   &trans   &kp UP    &trans    &trans   &kp F12
+&trans      &trans &trans   &trans    &trans   &trans   &trans   &kp LEFT &kp DOWN  &kp RIGHT &kp SQT  &studio_unlock
+&trans      &trans &trans   &trans    &trans   &trans   &trans   &trans   &trans    &trans    &trans   &trans
+            &trans &kp HOME &kp END   &trans   &trans   &trans   &trans   &trans    &trans    &trans
+                            &kp DEL            &trans   &trans            &trans
+            >;
+        };
+
+        extra1 {
+            status = "reserved";
+        };
+
+        extra2 {
+            status = "reserved";
+        };
+
+        extra3 {
+            status = "reserved";
+        };
+    };
+};

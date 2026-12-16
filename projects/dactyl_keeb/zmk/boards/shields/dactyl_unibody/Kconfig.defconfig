@@ -1,0 +1,6 @@
+if SHIELD_DACTYL_UNIBODY
+
+config ZMK_KEYBOARD_NAME
+    default "Dactyl Unibody"
+
+endif

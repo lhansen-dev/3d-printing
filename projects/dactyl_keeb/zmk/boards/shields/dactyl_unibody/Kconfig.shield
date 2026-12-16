@@ -1,0 +1,2 @@
+config SHIELD_DACTYL_UNIBODY
+    def_bool $(shields_list_contains,dactyl_unibody)

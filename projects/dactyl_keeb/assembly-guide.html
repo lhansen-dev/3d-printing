@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dactyl Unibody Assembly</title>
+<meta name="claude:search" content="A step-by-step build manual for a handwired split-unibody ergonomic keyboard: printed parts, magnets, switches, diodes and a 6 by 12 matrix wired to a small nRF52840 controller. An interactive to-scale wiring map shows each row and column wire, with a cut list, pinout and firmware overlay. Also known as a keyboard assembly guide or handwiring guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
+<style>
+/* VOICE work: a build manual you keep open beside the soldering iron
+   IDEA a printed kit instruction sheet: true-scale parts map, numbered steps, a wiring plate
+   PICTURE the board's footprint at true scale with every magnet, nub, peg, bolt and seam placed from the CAD
+   COLOUR white ground, ink #10131a, carmine for magnets/warnings, prussian for structure; night #0f1217
+   TYPE Literata display + Literata text
+   LAYOUT title across the top, the map full width beneath; steps in one calm column with tables full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#555b68,#9aa1b0);--rule:light-dark(#d9dce3,#2a303b);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb0ee);--tint:light-dark(#f2f5f9,#161b23);--pl:light-dark(#e3ecf6,#18283a);--pr:light-dark(#f6e6e7,#2e1b1e);--cu:light-dark(#c8661a,#f08a3c);--blk:#16181c;--blkt:light-dark(#16181c,#e6e8ee);--halo:light-dark(rgba(0,0,0,0),#9aa1b0);--run:light-dark(#d4161f,#ff4d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:760px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:700;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 6px;font-weight:600}
+p{margin:0 0 12px}
+.lede{font-size:19px;max-width:62ch;color:var(--ink)}
+.sub{color:var(--mute);font-size:15px}
+a{color:var(--pru)}
+.nav{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:15px;white-space:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink)}
+.nav a:hover{color:var(--pru);text-decoration:underline}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:2}}
+.fig{position:relative;height:clamp(300px,46vw,520px);margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Literata,Georgia,serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:50%;flex:none}
+.step{border-top:1px solid var(--rule)}
+.num{color:var(--pru)}
+ol,ul{padding-left:1.3em;margin:0 0 12px}
+li{margin-bottom:6px}
+.warn{border-left:3px solid var(--car);padding:10px 14px;background:var(--tint);margin:14px 0}
+.warn b{color:var(--car)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 40px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 16px}
+th{font-weight:600;text-align:left;border-bottom:1.5px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:6px 8px 6px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.mx{border-collapse:separate;border-spacing:3px;width:auto;font-size:14px}
+.mx th,.mx td{border:0;padding:0;text-align:center}
+.mx th{font-weight:600;color:var(--mute);padding:2px 4px}
+.mx td{width:50px;height:38px;border-radius:5px;background:var(--tint);white-space:nowrap}
+.mx td.l{background:var(--pl)}.mx td.r{background:var(--pr)}.mx td.e{background:none}
+.mx th.pin{font-weight:400;font-size:13px;line-height:1.25;white-space:nowrap}
+pre{overflow-x:auto;background:var(--tint);padding:14px;border-radius:6px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:0}
+code{font:0.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cp{display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:6px}
+button{font:15px Literata,Georgia,serif;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--pru)}
+button:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+.diode{display:block;max-width:520px;width:100%;height:auto;margin:6px 0 14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.chips button{min-width:52px;padding:0 10px}
+#netinfo{min-height:3.3em;max-width:80ch;margin:8px 0 0}
+.wfig{height:clamp(340px,56vw,640px)}
+svg text.kl{font-size:11px}
+.ln{display:inline-block;width:24px;border-top:3px solid}
+figure{margin:16px 0 18px}figcaption{color:var(--mute);font-size:15px;margin-top:6px}
+.closeup{display:block;width:100%;max-width:640px;min-width:540px;height:auto}
+.mx td.t{outline:1.5px dashed var(--mute);outline-offset:-4px}
+#kmap{display:block;width:100%;min-width:720px;height:auto}
+#kmap text{stroke:none;text-anchor:middle;dominant-baseline:central;font-size:4.6px;fill:var(--ink)}
+#kmap text.f{font-size:3.5px;fill:var(--pru);font-weight:600}
+#kmap .fnk text{fill:var(--bg)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.mx td{width:40px;height:34px;font-size:12.5px}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+  <h1>Assembling the Dactyl unibody</h1>
+  <p class="lede">Glue the plate and the magnets first, so they cure while you glue the case together and wire the switches. Test the wiring and firmware before you close the bottom plate. Expect an afternoon for the mechanical work and an evening for the wiring.</p>
+  <div class="fig" id="mapbox"><svg id="map" role="img" aria-label="Footprint of the keyboard at true scale, seen from above, showing the case seam, the plate seam, ten magnets, seven alignment nubs, two slab overlaps, two seam pegs and the controller holder"></svg></div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="sw" style="background:var(--car)"></i>Magnet, 5×2 mm (10)</span>
+    <span><i class="sw" style="background:var(--pru);width:9px;height:9px"></i>Plate nub (7)</span>
+    <span><i class="sw" style="background:var(--ink);border-radius:2px"></i>Glued slab overlap (2)</span>
+    <span><i class="sw" style="border:2px solid var(--ink);background:none"></i>Seam peg (2)</span>
+    <span><i class="sw" style="background:var(--pl);border-radius:2px"></i>Left plate</span>
+    <span><i class="sw" style="background:var(--pr);border-radius:2px"></i>Right plate</span>
+  </div>
+  <p class="sub" style="margin-top:8px">Seen from above, drawn to scale from the CAD. Turn the case upside down and everything is mirrored left to right.</p>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <a href="#need">What you need</a><a href="#s1">1 Clean up</a><a href="#s2">2 Plate</a><a href="#s3">3 Magnets</a><a href="#s4">4 Case</a><a href="#s5">5 Switches</a><a href="#s6">6 Wiring</a><a href="#s7">7 Controller</a><a href="#s8">8 Firmware</a><a href="#s9">9 Close up</a><a href="#keys">Keymap</a><a href="#fix">Troubleshooting</a>
+</nav>
+
+<section class="band wrap" id="need">
+  <h2>What you need</h2>
+  <div class="grid2">
+    <div>
+      <h3>Printed parts</h3>
+      <table class="stack"><thead><tr><th>Part</th><th>Qty</th><th>Notes</th></tr></thead><tbody>
+        <tr><td data-l="Part">case_left</td><td data-l="Qty" class="n">1</td><td data-l="Notes">Peg holes, lower slabs, holder bosses</td></tr>
+        <tr><td data-l="Part">case_right</td><td data-l="Qty" class="n">1</td><td data-l="Notes">Pegs, upper slabs</td></tr>
+        <tr><td data-l="Part">plate_left</td><td data-l="Qty" class="n">1</td><td data-l="Notes">Dovetail tabs, 4 nubs</td></tr>
+        <tr><td data-l="Part">plate_right</td><td data-l="Qty" class="n">1</td><td data-l="Notes">Dovetail sockets, 3 nubs</td></tr>
+        <tr><td data-l="Part">holder</td><td data-l="Qty" class="n">1</td><td data-l="Notes">nice!nano holder with 3 pegs</td></tr>
+        <tr><td data-l="Part">keycaps</td><td data-l="Qty" class="n">62 + 2</td><td data-l="Notes">Blank DSA 1u, plus 2 homing for F and J</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>Hardware</h3>
+      <table class="stack"><thead><tr><th>Item</th><th>Qty</th><th>Notes</th></tr></thead><tbody>
+        <tr><td data-l="Item">Neodymium magnet, 5 × 2 mm</td><td data-l="Qty" class="n">10</td><td data-l="Notes">Plus a few spares</td></tr>
+        <tr><td data-l="Item">MX switches</td><td data-l="Qty" class="n">62</td><td data-l="Notes"></td></tr>
+        <tr><td data-l="Item">1N4148 diodes, through-hole</td><td data-l="Qty" class="n">62</td><td data-l="Notes">Buy 70</td></tr>
+        <tr><td data-l="Item">nice!nano v2 or a compatible nRF52840 clone</td><td data-l="Qty" class="n">1</td><td data-l="Notes">Same pinout, for example the SuperMini</td></tr>
+        <tr><td data-l="Item">Wire</td><td data-l="Qty" class="n">—</td><td data-l="Notes">Bare copper (18–24 AWG), about 1.5 m for the rows. 28 AWG stranded, insulated: about 4.5 m of red (row links and all 18 runs to the controller) and 2 m of black (the columns, in one piece each). Exact lengths are in the cut list in step 6</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p><b>Tools and supplies:</b> soldering iron and solder, flush cutters, wire strippers, multimeter with a continuity beep, 5 mm drill bit (by hand or in a pin vise), hobby knife, tweezers, wooden toothpicks for pushing magnets (steel tools jump to them), thin and gel CA glue (Krazy Glue is fine), 5-minute epoxy for the case seam, a permanent marker, Kapton or foam tape.</p>
+</section>
+
+<section class="band wrap step" id="s1"><div class="col">
+  <h2><span class="num">1</span> Clean up and dry-fit</h2>
+  <ol>
+    <li><b>Magnet pockets in the case</b> (5.25 mm wide, 2.1 mm deep): turn a 5 mm bit by hand to clear out any support, down to the flat ceiling. A magnet should sit flush or slightly below the surface.</li>
+    <li><b>Nub holes in the case</b> (3.4 mm wide, 2.3 mm deep, 7 of them): clear these the same way with a 3.5 mm bit, or a 3.2 mm bit if that's what you have.</li>
+    <li><b>Dry-fit the case halves:</b> the 2 teardrop pegs on case_right go into the holes in case_left. If they bind, sand the pegs lightly rather than forcing them.</li>
+    <li><b>Dry-fit the plate dovetails</b> on a flat surface. They should slide together by hand, with 0.1 mm of clearance per side.</li>
+  </ol>
+</div></section>
+
+<section class="band wrap step" id="s2"><div class="col">
+  <h2><span class="num">2</span> Glue the two plate halves</h2>
+  <p>The plate seam sits 45 mm right of the case seam, so the finished plate braces the joint in the case. Start this first: it cures while you do the rest.</p>
+  <ol>
+    <li>Lay both halves top face down (nubs down) on something dead flat, like the printer's build plate or a sheet of glass, with baking paper underneath.</li>
+    <li>Put gel CA or 5-minute epoxy on the dovetail faces and slide the halves together. Check that the underside is level across the seam.</li>
+    <li>Wipe off any glue that squeezes out on the top face, then weigh the plate down until the glue cures.</li>
+  </ol>
+</div></section>
+
+<section class="band wrap step" id="s3"><div class="col">
+  <h2><span class="num">3</span> Glue in the magnets, polarity matched</h2>
+  <p>There are 10 pairs: 5 in each half, each with one magnet in a case boss and one directly beneath it in the plate (the red dots on the map). If a pair has one magnet flipped, it pushes the plate away instead of holding it, so mark every magnet before you start.</p>
+  <ol>
+    <li><b>Mark them.</b> Stack all 10 magnets in one column. Dot the top face of the stack with marker, slide that magnet off, dot the next top face, and so on. Every dot is now the same pole.</li>
+    <li><b>Case: dot showing.</b> Turn the case upside down with the rim up, so the pockets face you. Put a small drop of thin CA in a pocket, drop in a magnet <b>dot up</b> and press it flush with a toothpick. Do all 10.</li>
+    <li><b>Plate: dot hidden.</b> With the plate nubs up, check each magnet before gluing it: hold it <b>dot down</b> over a magnet in the case, and it should pull toward it. Then glue it into the plate pocket dot down.</li>
+    <li>Let the glue cure for 10 minutes, then set the plate onto the upside-down case with the nubs in their holes. All 10 spots should snap together.</li>
+  </ol>
+  <p class="warn"><b>Go easy on the glue.</b> The pocket is only 0.1 mm deeper than the magnet. A thick drop leaves the magnet sticking out, and the plate will rock.</p>
+</div></section>
+
+<section class="band wrap step" id="s4"><div class="col">
+  <h2><span class="num">4</span> Glue the case halves together</h2>
+  <ol>
+    <li><b>Dry-fit first.</b> Stand both halves rim down on something dead flat, like the printer's build plate or a sheet of glass. Push them together: the pegs on case_right go into case_left's holes, and case_left's two lower slabs slide in under case_right's upper slabs. The seam should close completely, with both rims flat on the surface.</li>
+    <li><b>Choose the glue.</b> 5-minute epoxy is best: it fills the 0.25 mm gap between the slabs and gives you time to line things up. Gel Krazy Glue also works, but it grabs in seconds, so have everything ready before you start.</li>
+    <li><b>Apply it to case_left:</b> a thin layer on the seam face, a little in each peg hole, and on top of both lower slabs. Keep it out of the 3.4 mm holes through the slabs, so you can still add bolts later if you want.</li>
+    <li><b>Join and hold.</b> With both rims down on the flat surface, push the halves together until the seam closes. Hold them, or tape across the top, until the glue sets. Wipe off any squeeze-out straight away, especially on the inside of the bottom rim, where the plate sits.</li>
+    <li>Let it cure fully, overnight for epoxy or a few hours for CA, before you press in the switches. Pushing switches in puts load on the seam.</li>
+  </ol>
+  <p class="sub">The slabs give a large glued overlap under the bridge, and the glued plate also crosses the seam 45 mm to the right, so the joint ends up stiff. If you get M3 × 8 bolts and nuts later, they still fit: the nuts slide into the slots in case_right's upper slabs from inside the bridge, and the bolts go up through case_left.</p>
+</div></section>
+
+<section class="band wrap step" id="s5"><div class="col">
+  <h2><span class="num">5</span> Fit the switches</h2>
+  <ol>
+    <li>With the case keyswitch side up and supported underneath, press each switch in from the top until both clips snap into place.</li>
+    <li>Turn every switch the same way: <b>pins toward the number row</b> (north), as on the wiring map in step 6. Then every diode and wire follows the same pattern.</li>
+    <li>Put the case upside down on a towel to wire it.</li>
+  </ol>
+</div></section>
+
+<section class="band wrap step" id="s6"><div class="wrap">
+  <div class="col">
+    <h2><span class="num">6</span> Wire the matrix: 6 rows × 12 columns</h2>
+    <p>Every switch gets a diode. The diodes in each row of keys join one <b>row wire</b>, and the free pins in each column join one <b>column wire</b>. That makes 18 wires (6 rows and 12 columns), each with a single run back to the controller in the back-left corner. You do all of this with the case upside down on a towel, so the map below starts in that view.</p>
+    <h3>The plan</h3>
+    <p>R0–R3 are the four finger rows, and C0–C11 the twelve finger columns: C0–C5 across the left half, outer to inner, and C6–C11 across the right half, inner to outer. The arrow and bracket keys sit in R4 under their columns. The ten thumb keys fill free slots in R4 and R5. Six of them, both cmd, both alt, spc and entr, share R4 with the arrow and bracket keys, so R4 runs along the whole bottom of the board; del, both ctrl and fn are on R5. Most thumb keys sit in the column nearest them; spc and entr use R4's spare columns, C1 and C10, each reached by a hop of about 65 mm.</p>
+  </div>
+  <div class="scroll"><table class="mx" id="matrix" aria-label="Key matrix: which row and column every key is wired to"></table></div>
+  <p class="sub">Shading shows the half: blue is left, pink is right. Dashed cells are thumb keys. Each pin is shown as it's printed on the SuperMini (<code>031</code> is port P0.31) and, under it, the nice!nano D number that the firmware overlay uses. <b>This version moves spc and entr to R4</b> (C1 and C10): if you set up the firmware from an earlier copy of this guide, use the overlay in step 8.</p>
+
+  <h3 id="map-h">Wiring map</h3>
+  <p class="col">Drawn to scale from the CAD: every switch is at its real position, with the two pins where they come through. Pick a row or column to see only that wire, its keys and its run to the controller.</p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" id="v-below" aria-pressed="true">From below, as you wire it</button>
+      <button type="button" id="v-above" aria-pressed="false">From above</button>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Show one wire"></div>
+  <p id="netinfo" aria-live="polite"></p>
+  <div class="fig wfig"><svg id="wmap" role="img" aria-label="Wiring map at true scale: 62 switches, six row wires, twelve column wires and eighteen runs to the controller in the back-left corner"></svg></div>
+  <div class="legend" aria-hidden="true">
+    <span><i class="ln" style="border-color:var(--cu)"></i>Row: bare copper through each diode</span>
+    <span><i class="ln" style="border-color:var(--blk);outline:1px solid var(--halo)"></i>Column: black stranded, one piece, bared only at each pin A</span>
+    <span><i class="ln" style="border-color:var(--mute);border-top-style:dashed"></i>Long hop over 30 mm: insulated, tacked down</span>
+    <span><i class="ln" style="border-color:var(--run);border-top-style:dotted"></i>Red stranded run to the controller</span>
+  </div>
+  <p class="sub">Seen from below, the left half is on the right. Wires that cross between halves go through the hollow bridge, over the two bolt slabs.</p>
+
+  <div class="col">
+    <h3>At each switch</h3>
+    <figure>
+      <div class="scroll"><svg class="closeup" style="max-width:760px" viewBox="0 0 760 480" role="img" aria-label="One switch seen from below, enlarged. The diode's plain leg is soldered to pin B; its body points south beside the centre post with the black band last, and its banded leg is wrapped round the bare row wire that runs across the switch's south half. The insulated stranded column wire runs straight past pin A, is stripped in a short window there and soldered; its insulation keeps it off the row wire where they cross. A small panel repeats the pattern over two rows and two columns.">
+        <g style="color:var(--ink)">
+          <!-- north -->
+          <path d="M40 84V42" stroke="currentColor" stroke-width="2"/><path d="M33 52l7-13 7 13z" fill="currentColor"/>
+          <text x="54" y="52">North</text><text x="54" y="70" style="fill:var(--mute)">number row</text>
+
+          <!-- the switch, from below -->
+          <rect x="139" y="209" width="182" height="182" rx="10" fill="var(--tint)" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="230" cy="300" r="26" fill="none" stroke="var(--mute)" stroke-width="1.5"/>
+          <text x="268" y="420" text-anchor="end">Switch, seen from below</text>
+
+          <!-- wires: the row crosses the switch's south half -->
+          <line x1="40" y1="358.5" x2="440" y2="358.5" stroke="var(--cu)" stroke-width="5" stroke-linecap="round"/>
+          <line x1="279.5" y1="40" x2="279.5" y2="470" stroke="var(--halo)" stroke-width="7" stroke-linecap="round"/>
+          <line x1="279.5" y1="40" x2="279.5" y2="470" stroke="var(--blk)" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- diode: plain leg on pin B, body south beside the post, band toward the row -->
+          <polyline points="197,234 197,246 190,262" fill="none" stroke="#9aa0a8" stroke-width="3"/>
+          <rect x="180" y="262" width="20" height="56" rx="6" fill="#d9734a" stroke="currentColor"/>
+          <rect x="180.5" y="305.5" width="19" height="12" rx="3" fill="#10131a"/>
+          <line x1="190" y1="318" x2="190" y2="358.5" stroke="#9aa0a8" stroke-width="3"/>
+
+          <!-- solder joints -->
+          <circle cx="197" cy="234" r="10" fill="#c9ccd1" stroke="currentColor"/><circle cx="197" cy="234" r="3" fill="#c08a3e"/>
+          <circle cx="279.5" cy="267" r="10" fill="#c9ccd1" stroke="currentColor"/><circle cx="279.5" cy="267" r="3" fill="#c08a3e"/>
+          <circle cx="190" cy="358.5" r="8" fill="#c9ccd1" stroke="currentColor"/>
+
+          <!-- labels -->
+          <text x="300" y="322">Insulated: crosses the row freely</text>
+          <text x="330" y="388">Row wire, bare copper</text>
+          <text x="172" y="348" text-anchor="end">Leg wrapped, soldered</text>
+          <text x="172" y="292" text-anchor="end">Black band</text><text x="172" y="310" text-anchor="end">toward the row</text>
+          <text x="128" y="186" text-anchor="end" style="fill:var(--mute)">Lean it away</text><text x="128" y="204" text-anchor="end" style="fill:var(--mute)">from the post</text>
+          <line x1="132" y1="234" x2="184" y2="234" stroke="var(--mute)"/>
+          <text x="128" y="239" text-anchor="end">Pin B: diode</text>
+          <text x="298" y="262">Pin A: column, bared</text><text x="298" y="280" style="fill:var(--mute)">in a 3 mm window</text>
+          <text x="292" y="456">Column wire, black stranded</text>
+
+          <!-- the pattern, repeated -->
+          <line x1="488" y1="30" x2="488" y2="460" stroke="var(--rule)"/>
+          <text x="512" y="40" style="font-weight:600">The same on every switch</text>
+          <g>
+            <line x1="520" y1="187.5" x2="725" y2="187.5" stroke="var(--cu)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="520" y1="290.5" x2="725" y2="290.5" stroke="var(--cu)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="604" y1="72" x2="604" y2="320" stroke="var(--halo)" stroke-width="5" stroke-linecap="round"/><line x1="604" y1="72" x2="604" y2="320" stroke="var(--blk)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="711" y1="72" x2="711" y2="320" stroke="var(--halo)" stroke-width="5" stroke-linecap="round"/><line x1="711" y1="72" x2="711" y2="320" stroke="var(--blk)" stroke-width="3" stroke-linecap="round"/>
+            <g id="mini">
+              <rect x="550" y="130" width="70" height="70" rx="5" fill="var(--tint)" stroke="currentColor"/>
+              <line x1="604" y1="130" x2="604" y2="200" stroke="var(--blk)" stroke-width="3"/>
+              <circle cx="585" cy="165" r="10" fill="none" stroke="var(--mute)"/>
+              <line x1="550" y1="187.5" x2="620" y2="187.5" stroke="var(--cu)" stroke-width="3"/>
+              <polyline points="572,140 572,148 569,156 569,187.5" fill="none" stroke="#9aa0a8" stroke-width="2"/>
+              <rect x="565" y="156" width="8" height="16" rx="2" fill="#d9734a" stroke="currentColor" stroke-width=".8"/>
+              <rect x="565.5" y="168" width="7" height="3.5" fill="#10131a"/>
+              <circle cx="572" cy="140" r="4" fill="#c9ccd1" stroke="currentColor" stroke-width=".8"/>
+              <circle cx="604" cy="152" r="4" fill="#c9ccd1" stroke="currentColor" stroke-width=".8"/>
+              <circle cx="569" cy="187.5" r="3.5" fill="#c9ccd1" stroke="currentColor" stroke-width=".8"/>
+            </g>
+            <use href="#mini" x="107"/><use href="#mini" y="103"/><use href="#mini" x="107" y="103"/>
+          </g>
+          <text x="604" y="64" text-anchor="middle">C0</text><text x="711" y="64" text-anchor="middle">C1</text>
+          <text x="732" y="192.5">R0</text><text x="732" y="295.5">R1</text>
+          <text x="512" y="356" style="fill:var(--mute)">Each row wire crosses the</text>
+          <text x="512" y="374" style="fill:var(--mute)">south half of its switches;</text>
+          <text x="512" y="392" style="fill:var(--mute)">each column is insulated</text>
+          <text x="512" y="410" style="fill:var(--mute)">everywhere but pin A.</text>
+        </g>
+      </svg></div>
+      <figcaption>Left: one switch from below, enlarged and not to scale, coloured as on the map. Right: the same pattern over two rows and two columns. Rows and columns only ever meet through a diode; everywhere else the column's insulation keeps them apart.</figcaption>
+    </figure>
+
+    <h3>Before you start</h3>
+    <ul>
+      <li><b>Wire:</b> <b>bare copper</b> for the rows along the keys, with <b>red 28 AWG</b> for their long hops. <b>Black 28 AWG stranded</b> for the columns: one insulated piece per column, long hops included, bared only where it meets each pin A. <b>Red 28 AWG stranded</b> for all 18 runs to the controller, rows and columns alike. The insulation does the job heat shrink would, so the columns need no sleeves.</li>
+      <li><b>Bare copper (rows):</b> it tarnishes, and tarnish resists solder. If it looks dull, wipe it with fine sandpaper or isopropyl alcohol and use flux. Thick wire (18 AWG is 1 mm) soaks up heat: run the iron at about 370 °C and hold it a moment longer.</li>
+      <li><b>Labels:</b> as you cut each wire, put a small tape flag on it with its name (R0, C7 and so on) and keep the flags on until the firmware test passes.</li>
+      <li><b>Switch direction:</b> every switch has its two pins on the north side, toward the number row, as on the map. If any switch went in the other way, turn it now.</li>
+      <li><b>Iron and solder:</b> pre-tin every stripped end and every pin before you join them. A tinned joint takes a second; an untinned one tempts you to hold the iron on the switch until the housing softens.</li>
+    </ul>
+
+    <h3>1. Diodes, all 62</h3>
+    <ol>
+      <li>Bend the plain (anode) leg of a 1N4148 close to the body and solder it to <b>pin B</b>, the pin nearer the switch's edge. The body lies flat along the switch pointing <b>south</b>, beside the round centre post, with the black band toward the south. Pin B is only about 0.5 mm from the post, so lean the body slightly away from it.</li>
+      <li>Leave the banded (cathode) leg long and pointing south, reaching about 2.5 mm in from the switch's south edge. Trim the anode leg after soldering.</li>
+      <li>Check every band before you move on. A backwards diode means a dead key that's hard to find later.</li>
+    </ol>
+
+    <h3>2. Row wires</h3>
+    <ol>
+      <li><b>Bare copper along the keys.</b> Straighten a length of bare copper by pulling it between two pliers. Lay it across the <b>south half</b> of its row's switches, about 2.5 mm in from their south edges and just past the diode bands, and bend it to follow the row's curve. Running it over the switches, not beside them, leaves the top row room against the case wall. The cut list gives the total bare length per row; each half of a row is its own piece.</li>
+      <li>At each diode, wrap the banded leg once around the bare wire, solder it and trim the leg.</li>
+      <li>Keep each bare row about 3 mm clear of every switch pin and of the next row. Nothing else should be able to touch it.</li>
+      <li><b>Red links for the long hops</b> (dashed on the map). Wherever a row leaves its keys, continue it in red 28 AWG: strip 5 mm, wrap it around the end of the bare wire and solder. <b>R0–R3</b> each cross the bridge once, between keys 5 and 6 (or the matching keys in lower rows): take the red link through the hollow bridge, above the two bolt slabs and clear of their 3.4 mm holes. <b>R4</b> joins the arrows, spc, the alts and cmds, entr and the brackets; <b>R5</b> joins del, the two ctrls and fn.</li>
+      <li>Tack every red link to the case wall with Kapton or a dab of hot glue every 30 mm or so.</li>
+    </ol>
+
+    <h3>3. Column wires</h3>
+    <ol>
+      <li><b>Do the rows first</b>, so the column can be laid over them.</li>
+      <li><b>One piece per column.</b> Cut black 28 AWG stranded to the length in the cut list. It runs down the column past <b>pin A</b> of every switch (the pin nearer the middle), and it carries on through the long hops too, so a column has no joints except at its pins.</li>
+      <li><b>Start at one end.</b> Strip 5 mm, twist the strands, tin them, wrap them once round the first pin A and solder.</li>
+      <li><b>Window the next pin.</b> Lay the wire along the column to the next pin A, leaving it a little slack, and mark the insulation where it meets the pin. Close the strippers' 28 AWG notch on the mark, then slide the insulation apart about 3 mm to open a window; a fingernail or the cutter's jaws help it move. Twist the bare strands in the window a quarter turn so they don't splay, tin them, then wrap the window round pin A (or lay it against the pin) and solder. Repeat at every switch, and finish the last one with a plain stripped end.</li>
+      <li><b>If a window won't open</b>, or you cut the strands making it: cut the wire there, strip both ends 5 mm, twist them together round pin A and solder them as one joint. A column made of short pieces this way works just as well.</li>
+      <li><b>Keep the windows short.</b> Each one should be fully covered by solder and the pin, with no bare strands sticking out toward the row wire 7 mm away. PVC insulation shrinks back from a hot iron; if it has pulled back far enough to leave bare wire near a row, cover that spot with Kapton.</li>
+      <li>Where the column passes over a bare row, let the insulation sit on it; that's fine. Check it isn't pressed onto a diode leg's sharp cut end, which can pierce thin insulation.</li>
+      <li>Thumb keys join the column nearest to them: the same piece carries on over the dashed hop on the map to the thumb key. Tack long hops down like the red links.</li>
+    </ol>
+
+    <h3>4. Runs to the controller</h3>
+    <ol>
+      <li>Use <b>red for all 18 runs</b>, rows and columns alike, and keep the tape flags on: the runs all look the same, so the flags are what tell R2 from C3. Solder each run to its row or column at the key the cut list names. That's the key nearest to the controller along a sensible route, so the runs stay short. The lengths include about 40 mm of slack.</li>
+      <li>All twelve runs from the right half go through the bridge with the row crossings. Bundle them with a few twists of thread or tape.</li>
+      <li>Keep everything away from: the 10 magnet bosses and 7 nub holes, the bottom rim where the plate sits, the USB-C cutout, and the three holder bosses (the holder's pegs go in from below). The plate must close with no wire under it.</li>
+      <li>Leave a 30–40 mm loop at the holder end so the controller can come out for reflashing or repair.</li>
+    </ol>
+
+    <h3>5. Test as you go</h3>
+    <ol>
+      <li><b>Each wire on its own:</b> on continuity, every joint on a wire should beep to its far end. Do this as soon as each row or column is finished.</li>
+      <li><b>No shorts:</b> no row should beep to any column with every key up.</li>
+      <li><b>Every key, before the controller goes on:</b> set the meter to <b>diode test</b>. Put red on the column's run and black on the row's run, then press the key: the meter should read about 0.5–0.7 V. With the key up, or the probes swapped, it should read open (OL). A continuity beep won't work here, because of the diode.</li>
+    </ol>
+  </div>
+
+  <h3>Cut list</h3>
+  <div class="scroll"><table id="cuts" aria-label="Wire lengths for each row and column"></table></div>
+  <p class="sub">Lengths come from the 3D pin positions in the CAD, plus 15% for bends, plus 10–15 mm per piece for stripped ends, rounded up. Each column piece includes its long hops and about 30 mm spare. Cut a little long if you're unsure: trimming is easy, splicing isn't.</p>
+</div></section>
+
+<section class="band wrap step" id="s7"><div class="col">
+  <h2><span class="num">7</span> Controller</h2>
+  <figure>
+    <div class="scroll"><svg id="pinout" class="closeup" viewBox="0 0 640 450" role="img" aria-label="SuperMini nRF52840 pinout seen from the USB socket side with the socket at the top. Left edge, top to bottom: B-, 006 C0, 008 C1, GND, GND, 017 C2, 020 C3, 022 C4, 024 C5, 100 C6, 011 C7, 104 C8, 106 C9. Right edge: B+, RAW, GND, RST, VCC, 031 R0, 029 R1, 002 R2, 115 R3, 113 R4, 111 R5, 010 C11, 009 C10."></svg></div>
+    <figcaption>Seen from the USB-socket side, socket at the top. In the case this side faces the keys and the socket points at the back wall, so this is also how it looks from above with the case off.</figcaption>
+  </figure>
+  <ol>
+    <li><b>Orientation:</b> the board sits in the holder with the USB-C socket facing the keys (up, with the keyboard on the desk) and pointing at the cutout in the back wall. The holder only fits it that way: the socket has nowhere to go if the board is flipped.</li>
+    <li><b>Which pins</b>, by the names printed on the board: the six rows go on <code>031 029 002 115 113 111</code>, in a row on the B+ edge below VCC. C0 and C1 are <code>006</code> and <code>008</code>, just below B− on the other edge; C2–C9 are <code>017</code> to <code>106</code>, below the two GND pins. C11 and C10 are <code>010</code> and <code>009</code>, the last two on the B+ edge. B−, B+, RAW, GND, RST, VCC and the three pads near the bottom are not used.</li>
+    <li><b>Solder from the socket side:</b> push each tinned run through its hole from the socket side and solder it there. Trim the tails on the back to about 1 mm. The holder's floor has a slot right through it under each pin row, end to end, so nothing covers any hole from either side.</li>
+    <li><b>Fit check:</b> the v4 holder's tray is 18.04 mm wide, sized for the SuperMini nRF52840, with no corner lips and a low front wall, so all 24 pin holes are open from above. The board sits loose until it's wired; the wires hold it down, and a dab of hot glue where its front edge meets the wall stops it lifting when the case is upside down. Before soldering, test-fit the bare board and check that the socket lines up with the case cutout.</li>
+    <li>Flash and test it (step 8) before you mount it.</li>
+    <li>No battery: leave B+ and B− unconnected. The board runs from the USB cable.</li>
+    <li>Seat the board in the holder and push the holder up so its 3 pegs go into the old screw bosses. The plate holds it there.</li>
+  </ol>
+  <p class="sub">This build is wired only, over USB-C, so it needs no power switch and no battery.</p>
+</div></section>
+
+<section class="band wrap step" id="s8"><div class="col">
+  <h2><span class="num">8</span> Firmware: ZMK, before you close it</h2>
+  <p>This is a one-piece board running over USB: one <code>nice_nano_v2</code> board with a custom shield, not a split. Clones with the nice!nano pinout use the same <code>nice_nano_v2</code> build, and most ship with the same drag-and-drop bootloader. The matrix part of the shield's <code>.overlay</code> is below. List the keymap's bindings in the same order as the transform's <code>map</code>, one row of the matrix after another: 12, 12, 12, 12, 10 and 4 keys.</p>
+  <div class="cp"><span class="sub">Matrix transform and scan, shield .overlay</span><button type="button" id="copy">Copy</button></div>
+  <pre id="dts"></pre>
+  <ol style="margin-top:14px">
+    <li>The full shield (overlay, keymap, conf) is in <code>projects/dactyl_keeb/zmk/</code>. Build it with <code>sh zmk/build.sh</code> (ZMK v0.3 in Docker), which writes <code>out/dactyl_unibody.uf2</code>.</li>
+    <li><b>This build's controller:</b> P0.10 (<code>010</code>) is dead on the SuperMini used here, so C11 is wired to the middle pad <code>101</code> and the repo's overlay uses <code>&amp;gpio1 1</code> for C11 instead of the <code>&amp;pro_micro 16</code> shown above.</li>
+    <li>Double-tap RST to GND. The nice!nano mounts as a USB drive; copy the <code>.uf2</code> file onto it.</li>
+    <li>Plug it in over USB and press every key in a key tester. Fix any dead keys now, while the bottom is still open.</li>
+    <li>Optional, since there's no battery: add <code>CONFIG_ZMK_BLE=n</code> to the shield's <code>.conf</code> to turn Bluetooth off. It also stops the computer seeing a battery level.</li>
+  </ol>
+</div></section>
+
+<section class="band wrap step" id="s9"><div class="col">
+  <h2><span class="num">9</span> Close up and put on the keycaps</h2>
+  <ol>
+    <li>Tuck the wires flat, then lower the plate on. The nubs find their holes and the 10 magnets pull it shut.</li>
+    <li>Press on the caps, pushing straight down. Test the stem fit on one switch first: a cap should grip without needing to be forced.</li>
+    <li>The homing caps go on <b>F</b> and <b>J</b> if you're using them; otherwise use blank caps there.</li>
+  </ol>
+</div></section>
+
+<section class="band wrap step" id="keys"><div class="wrap">
+  <div class="col">
+  <h2>Keymap cheatsheet</h2>
+  <p>For blank caps: what each key types, as flashed (<code>zmk/boards/shields/dactyl_unibody/dactyl_unibody.keymap</code>). Seen from above, keys at their true positions. The large legend is the key on its own; the small <b style="color:var(--pru)">blue</b> one is what it types while you hold <b>fn</b> (right thumb, lowest key). With no blue legend, the key does the same with fn held.</p>
+  </div>
+  <div class="scroll"><svg id="kmap" role="img" aria-label="Keymap at true positions: base layer legends in black and fn layer legends in blue on each key"></svg></div>
+  <div class="col">
+  <ul style="margin-top:14px">
+    <li><b>fn + `</b> is Esc, <b>fn + ;</b> is <code>'</code>: the layout has no Esc or quote key of its own.</li>
+    <li><b>fn + I J K L</b> are the arrows, <b>fn + ← →</b> are Home and End. <b>del</b> is the Mac delete key (backspace); <b>fn + del</b> deletes forward.</li>
+    <li><b>fn + tab</b> restarts into the bootloader: the board mounts as a USB drive for a new <code>.uf2</code>, and stops typing until you copy one on or replug it.</li>
+    <li><b>fn + \</b> unlocks ZMK Studio (<a href="https://zmk.studio">zmk.studio</a> in Chrome) to remap keys live. Changes made there live on the board and won't show up here.</li>
+    <li>cmd is the Windows key on a PC; alt is Option on a Mac.</li>
+  </ul>
+  </div>
+</div></section>
+
+<section class="band wrap step" id="fix"><div class="col">
+  <h2>Troubleshooting</h2>
+  <table class="stack"><thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead><tbody>
+    <tr><td data-l="Symptom">A whole row or column is dead</td><td data-l="Cause">A broken wire, or a bad joint at the nice!nano pin</td></tr>
+    <tr><td data-l="Symptom">One key is dead</td><td data-l="Cause">That diode is in backwards, or a joint at the switch is cold</td></tr>
+    <tr><td data-l="Symptom">One key types two characters</td><td data-l="Cause">A row is touching a column: stray strands at a pin A window, insulation melted back near a bare row, or a diode leg cut through the column's insulation</td></tr>
+    <tr><td data-l="Symptom">The thumb keys on one side are dead, but their columns work</td><td data-l="Cause">A long hop on R4 or R5 has come loose; check it with the meter</td></tr>
+    <tr><td data-l="Symptom">A whole column types another column's keys</td><td data-l="Cause">Two runs swapped at the controller. Swap them back, or swap the two pins in <code>col-gpios</code></td></tr>
+    <tr><td data-l="Symptom">The plate won't sit flat</td><td data-l="Cause">A magnet sticking out, a wire over a boss, or support left in a nub hole</td></tr>
+    <tr><td data-l="Symptom">One corner pushes away</td><td data-l="Cause">A magnet pair glued with opposite polarity. Pry it out and flip it</td></tr>
+    <tr><td data-l="Symptom">The controller rattles</td><td data-l="Cause">The holder is held only by the plate: put a dab of glue on one peg. If it's the board inside the holder, add a dab of hot glue at its front edge. Don't put tape under the board: it lifts the USB socket out of line with the cutout</td></tr>
+  </tbody></table>
+</div></section>
+
+<footer class="band wrap">Source: <code>projects/dactyl_keeb/assembly-guide.html</code>. Part data from <code>mods.py</code> and <code>out/REPORT.md</code>; switch positions, wire paths and lengths from <code>wiring.py</code>, which reads the Cosmos CAD. The matrix and pin plan are a suggestion: if you change the wiring, change the shield to match.</footer>
+
+<script>
+{
+const OL={"case_left":[[-14.5,-22.5],[-6.5,-22.5],[0.0,-21.0],[0.0,-13.0],[3.7,-8.8],[11.7,-8.8],[12.0,-1.1],[8.1,3.0],[0.2,3.0],[-7.8,3.0],[-12.0,-0.8],[-12.0,-8.8],[-10.0,-14.8],[-14.1,-18.7],[-20.3,-22.7],[-25.7,-28.6],[-33.1,-29.3],[-36.8,-34.9],[-30.3,-38.0],[-35.1,-44.4],[-39.8,-50.8],[-46.2,-49.7],[-53.0,-45.6],[-59.9,-41.7],[-67.1,-38.2],[-68.1,-32.2],[-66.9,-24.8],[-73.3,-22.2],[-77.5,-18.2],[-85.3,-20.0],[-93.1,-21.8],[-100.9,-23.3],[-108.8,-23.6],[-116.8,-23.9],[-120.2,-17.6],[-124.9,-13.8],[-128.1,-7.3],[-133.1,-12.0],[-137.7,-15.4],[-145.6,-15.1],[-153.6,-14.7],[-161.6,-14.4],[-162.2,-6.6],[-159.6,-1.8],[-157.3,5.2],[-155.4,12.0],[-162.6,14.0],[-162.6,21.9],[-162.6,29.9],[-162.9,37.9],[-162.9,45.9],[-162.9,53.9],[-162.8,61.8],[-162.4,69.8],[-161.9,77.8],[-158.3,82.5],[-150.3,82.8],[-142.4,83.1],[-134.4,83.1],[-126.4,82.8],[-121.8,86.1],[-121.7,94.1],[-115.4,95.9],[-107.4,96.0],[-102.8,91.4],[-95.5,91.1],[-89.8,94.8],[-89.5,99.0],[-81.6,98.9],[-74.5,97.1],[-69.3,93.9],[-65.7,87.7],[-61.1,92.9],[-56.2,95.9],[-48.2,95.6],[-40.2,95.1],[-34.0,92.4],[-31.6,84.8],[-30.0,77.6],[-36.6,74.1],[-32.4,68.8],[-28.6,65.8],[-29.3,57.9],[-24.2,55.3],[-16.2,55.3],[-10.0,53.5],[-10.0,45.6],[-12.0,39.6],[-11.6,32.0],[-3.6,32.0],[4.4,32.0],[12.0,32.3],[12.0,40.3],[7.5,43.8],[0.0,44.3],[0.0,52.3],[-2.1,58.2],[-10.0,58.2],[-18.0,58.2],[-26.0,58.2],[-25.3,65.2],[-24.4,73.0],[-26.4,80.7],[-28.9,88.3],[-31.5,95.8],[-38.0,98.4],[-45.9,99.2],[-53.9,99.9],[-61.8,100.0],[-69.8,100.0],[-76.3,102.9],[-84.2,103.0],[-92.2,103.0],[-98.9,100.2],[-106.8,99.8],[-114.8,99.4],[-122.8,99.0],[-124.3,92.4],[-125.8,86.0],[-133.7,86.7],[-141.7,87.1],[-149.6,86.5],[-157.6,85.8],[-164.7,84.2],[-165.5,76.3],[-166.4,68.4],[-166.9,60.4],[-166.9,52.5],[-166.9,44.5],[-166.9,36.5],[-166.7,28.5],[-166.6,20.6],[-166.6,12.6],[-166.8,4.6],[-166.0,-3.3],[-165.2,-11.3],[-162.6,-17.4],[-154.7,-18.1],[-146.7,-18.8],[-138.8,-19.4],[-130.8,-19.1],[-123.1,-19.2],[-120.7,-26.8],[-113.0,-27.2],[-105.0,-27.2],[-97.1,-26.5],[-89.4,-24.3],[-81.8,-22.0],[-78.3,-26.6],[-76.7,-34.5],[-72.2,-40.1],[-65.0,-43.6],[-58.0,-47.3],[-51.0,-51.1],[-44.0,-54.9],[-37.8,-53.9],[-32.8,-47.7],[-27.7,-41.5],[-24.6,-34.5],[-19.9,-28.4]],"case_right":[[0.0,-9.0],[0.0,-16.2],[1.0,-22.5],[8.2,-22.5],[15.1,-23.2],[20.0,-28.5],[24.5,-34.0],[26.9,-40.5],[31.5,-46.1],[36.1,-51.8],[40.8,-56.5],[47.2,-53.2],[53.6,-49.7],[59.9,-46.2],[66.4,-43.0],[72.8,-39.7],[76.7,-34.5],[78.1,-27.4],[80.3,-21.6],[87.3,-23.6],[94.2,-25.7],[101.3,-27.2],[108.5,-27.2],[115.7,-27.2],[121.3,-24.9],[124.1,-18.9],[131.3,-19.1],[138.6,-19.4],[145.8,-18.9],[153.0,-18.3],[160.2,-17.6],[164.9,-14.5],[165.6,-7.3],[166.3,-0.1],[166.8,7.1],[166.6,14.4],[166.6,21.6],[166.7,28.8],[166.8,36.1],[166.9,43.3],[166.9,50.5],[166.9,57.8],[166.8,65.0],[166.0,72.2],[165.2,79.4],[163.2,85.4],[156.0,85.9],[148.8,86.5],[141.6,87.1],[134.4,86.8],[127.2,86.2],[124.3,90.3],[124.3,97.5],[118.4,99.2],[111.2,99.6],[104.0,99.9],[97.5,101.7],[90.9,103.0],[83.6,103.0],[76.4,102.9],[70.7,100.0],[63.5,100.0],[56.2,100.0],[49.0,99.4],[41.8,98.8],[34.6,98.1],[30.6,93.3],[28.3,86.5],[26.0,79.6],[24.3,72.6],[25.2,65.5],[26.7,58.5],[19.9,58.2],[12.6,58.2],[5.4,58.2],[0.0,56.3],[0.0,49.1],[2.1,44.0],[9.4,44.0],[10.0,50.6],[12.5,55.3],[19.8,55.3],[27.0,55.3],[29.1,59.9],[33.7,63.3],[35.3,69.7],[35.4,76.0],[29.8,78.7],[31.9,85.6],[34.0,92.5],[39.6,95.0],[46.8,95.5],[54.0,95.9],[61.0,95.7],[62.3,88.9],[68.6,89.6],[70.0,96.0],[75.7,98.9],[82.9,99.0],[90.2,99.0],[96.8,97.8],[103.3,96.1],[108.4,93.7],[113.5,89.2],[118.4,85.1],[123.2,82.7],[130.4,82.9],[137.7,83.1],[144.9,83.0],[152.1,82.8],[159.3,82.5],[161.9,77.5],[155.1,75.9],[155.9,69.6],[159.2,64.0],[162.8,59.3],[162.9,52.0],[162.9,44.8],[162.9,37.6],[162.6,30.3],[162.6,23.1],[162.6,15.9],[162.7,8.6],[162.7,1.4],[162.3,-5.8],[161.9,-13.0],[155.9,-14.6],[150.8,-13.1],[145.4,-10.3],[139.3,-7.1],[135.0,-11.8],[131.4,-15.4],[124.1,-15.6],[119.6,-19.3],[115.7,-23.9],[108.5,-23.6],[101.3,-23.3],[94.2,-22.0],[93.1,-16.6],[88.2,-12.6],[84.4,-18.1],[78.6,-18.5],[75.7,-23.5],[74.0,-30.5],[70.9,-36.4],[64.4,-39.5],[57.9,-42.6],[51.7,-46.4],[45.5,-50.1],[39.8,-50.8],[35.5,-45.0],[31.1,-39.2],[35.4,-36.6],[35.8,-30.3],[28.8,-29.7],[23.3,-26.0],[18.4,-20.7],[12.0,-18.7],[10.0,-13.5],[7.2,-9.0]],"plate_left":[[40.4,-56.9],[45.0,-53.7],[45.0,-47.9],[45.0,-42.1],[45.0,-36.2],[45.0,-30.4],[45.0,-24.5],[45.0,-18.7],[45.0,-12.8],[45.0,-7.0],[47.1,-3.7],[52.8,-4.8],[58.5,-6.0],[60.0,-1.9],[60.0,3.9],[60.0,9.7],[54.2,8.6],[48.5,7.4],[45.0,9.0],[45.0,14.9],[45.0,20.7],[45.0,26.5],[45.0,32.4],[45.0,38.2],[50.1,37.8],[55.9,36.7],[60.0,37.5],[60.0,43.3],[60.0,49.2],[56.9,51.2],[51.2,50.1],[45.5,48.9],[45.0,54.2],[45.0,60.1],[45.0,65.9],[45.0,71.8],[45.0,77.6],[47.4,80.5],[53.2,79.3],[58.9,78.2],[60.0,82.7],[60.0,88.5],[59.6,93.9],[53.9,92.7],[48.1,91.6],[45.0,93.6],[44.6,99.0],[38.8,98.5],[33.0,97.9],[30.6,93.1],[28.7,87.5],[26.8,82.0],[25.0,76.4],[24.1,70.7],[25.3,65.0],[26.6,59.3],[22.1,58.2],[16.2,58.2],[10.4,58.2],[4.5,58.2],[-1.3,58.2],[-7.1,58.2],[-13.0,58.2],[-18.8,58.2],[-24.7,58.2],[-26.0,61.8],[-24.8,67.5],[-24.5,73.3],[-25.8,78.9],[-27.6,84.5],[-29.5,90.0],[-31.4,95.5],[-35.6,98.2],[-41.4,98.7],[-47.2,99.3],[-53.0,99.8],[-58.9,100.0],[-64.7,100.0],[-70.5,100.0],[-75.3,102.1],[-80.7,103.0],[-86.5,103.0],[-92.4,103.0],[-97.6,101.6],[-102.7,100.0],[-108.6,99.7],[-114.4,99.4],[-120.2,99.1],[-124.3,97.1],[-124.3,91.3],[-124.8,85.9],[-130.7,86.5],[-136.5,87.0],[-142.3,87.1],[-148.1,86.6],[-154.0,86.1],[-159.8,85.6],[-164.7,84.2],[-165.3,78.4],[-166.0,72.6],[-166.6,66.8],[-166.9,60.9],[-166.9,55.1],[-166.9,49.2],[-166.9,43.4],[-167.0,37.6],[-166.9,31.7],[-166.9,25.9],[-166.9,20.0],[-166.8,14.2],[-166.9,8.3],[-166.6,2.5],[-166.0,-3.3],[-165.5,-9.1],[-164.9,-14.9],[-161.1,-17.5],[-155.3,-18.0],[-149.4,-18.6],[-143.6,-19.1],[-137.8,-19.4],[-132.0,-19.2],[-126.1,-19.0],[-122.3,-21.7],[-120.5,-27.2],[-114.7,-27.2],[-108.8,-27.2],[-103.0,-27.2],[-97.2,-26.5],[-91.6,-24.9],[-86.0,-23.3],[-80.4,-21.6],[-78.4,-26.0],[-77.2,-31.7],[-76.1,-37.4],[-71.4,-40.5],[-66.2,-43.1],[-60.9,-45.7],[-55.8,-48.5],[-50.7,-51.3],[-45.5,-54.1],[-40.4,-56.9],[-36.7,-52.3],[-33.0,-47.8],[-29.3,-43.3],[-25.6,-38.8],[-24.5,-33.2],[-20.6,-28.9],[-16.6,-24.6],[-11.7,-22.4],[-5.8,-22.4],[0.0,-22.4],[5.9,-22.4],[11.7,-22.4],[16.6,-24.6],[20.6,-28.9],[24.5,-33.2],[25.6,-38.8],[29.3,-43.3],[33.0,-47.8],[36.7,-52.4]],"plate_right":[[45.0,99.1],[45.0,95.0],[45.1,91.1],[49.1,91.9],[53.0,92.7],[57.0,93.5],[60.1,93.2],[60.1,89.2],[60.1,85.2],[60.1,81.1],[59.3,78.0],[55.4,78.8],[51.4,79.6],[47.4,80.4],[45.0,79.3],[45.0,75.3],[45.0,71.2],[45.0,67.2],[45.0,63.2],[45.0,59.1],[45.0,55.1],[45.0,51.0],[46.9,49.3],[50.9,50.1],[54.9,50.9],[58.8,51.7],[60.1,49.2],[60.1,45.2],[60.1,41.2],[60.1,37.1],[57.5,36.3],[53.5,37.0],[49.6,37.8],[45.6,38.6],[45.0,35.3],[45.0,31.3],[45.0,27.2],[45.0,23.2],[45.0,19.2],[45.0,15.1],[45.0,11.1],[45.0,7.0],[48.8,7.6],[52.7,8.4],[56.7,9.2],[60.1,9.3],[60.1,5.2],[60.1,1.2],[60.1,-2.8],[59.6,-6.3],[55.7,-5.5],[51.7,-4.7],[47.7,-3.9],[45.0,-4.6],[45.0,-8.7],[45.0,-12.7],[45.0,-16.7],[45.0,-20.8],[45.0,-24.8],[45.0,-28.9],[45.0,-32.9],[45.0,-37.0],[45.0,-41.0],[45.0,-45.0],[45.0,-49.1],[45.0,-53.1],[47.4,-53.0],[51.0,-51.1],[54.5,-49.2],[58.1,-47.2],[61.6,-45.3],[65.3,-43.5],[68.9,-41.7],[72.5,-39.9],[75.9,-38.0],[76.8,-34.0],[77.6,-30.1],[78.4,-26.1],[79.2,-22.1],[82.4,-22.2],[86.3,-23.3],[90.2,-24.5],[94.1,-25.6],[97.9,-26.7],[101.9,-27.2],[106.0,-27.2],[110.0,-27.2],[114.0,-27.2],[118.1,-27.2],[121.0,-25.7],[122.3,-21.9],[124.1,-18.9],[128.2,-19.0],[132.2,-19.2],[136.2,-19.3],[140.3,-19.4],[144.3,-19.0],[148.3,-18.7],[152.4,-18.3],[156.4,-17.9],[160.4,-17.6],[164.4,-17.2],[165.0,-13.4],[165.4,-9.4],[165.8,-5.3],[166.2,-1.3],[166.6,2.7],[167.0,6.7],[166.9,10.8],[166.9,14.8],[166.9,18.8],[166.9,22.9],[166.9,26.9],[166.9,31.0],[166.9,35.0],[167.0,39.1],[166.9,43.1],[166.9,47.1],[166.9,51.2],[166.9,55.2],[166.9,59.3],[166.9,63.3],[166.6,67.3],[166.1,71.3],[165.6,75.4],[165.2,79.4],[164.7,83.4],[162.4,85.4],[158.3,85.8],[154.3,86.1],[150.3,86.4],[146.3,86.7],[142.2,87.1],[138.2,87.2],[134.2,86.8],[130.1,86.4],[126.1,86.1],[124.3,88.2],[124.3,92.2],[124.3,96.3],[122.9,99.0],[118.8,99.2],[114.8,99.4],[110.8,99.6],[106.7,99.8],[102.7,100.0],[98.7,100.2],[96.0,103.0],[91.9,103.0],[87.9,103.0],[83.8,103.0],[79.8,102.9],[75.8,102.9],[73.2,100.0],[69.2,100.0],[65.2,100.0],[61.1,100.0],[57.1,100.0],[53.0,99.8],[49.0,99.4]]}
+;
+const MAG=[[-158.74,9.64],[-70.84,-25.85],[-32.99,-33.35],[-32.71,72.92],[-93.86,94.92],[32.99,-33.35],[139.12,-11.2],[158.06,73.1],[117.58,89.19],[32.71,72.92]];
+const NUB=[[-160.9,1.4],[-102.4,94.9],[30.5,64.7],[-70.8,-34.4],[111.6,95.2],[162.3,65.7],[147.3,-13.4]];
+const BOLT=[[0,-3],[0,38]];
+const PEG=[-15,50];
+const HOLD=[-162.9,47.2,-112.9,93.8];
+const X0=-175,X1=175,Y0=-62,Y1=108;
+const s=document.getElementById('map');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const m={l:8,r:8,t:30,b:30};
+  const k=Math.min((W-m.l-m.r)/(X1-X0),(H-m.t-m.b)/(Y1-Y0));
+  const ox=(W-(X1-X0)*k)/2,oy=(H-(Y1-Y0)*k)/2;
+  const X=x=>ox+(x-X0)*k,Y=y=>oy+(Y1-y)*k;
+  const path=a=>'M'+a.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')+'Z';
+  const big=W>=520,r=Math.max(3.5,2.6*k);
+  let o='';
+  o+=`<path d="${path(OL.plate_left)}" fill="var(--pl)"/><path d="${path(OL.plate_right)}" fill="var(--pr)"/>`;
+  o+=`<path d="${path(OL.case_left)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="${path(OL.case_right)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  o+=`<line x1="${X(0)}" y1="${Y(Y1)}" x2="${X(0)}" y2="${Y(-58)}" stroke="var(--pru)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  o+=`<line x1="${X(45)}" y1="${Y(104)}" x2="${X(45)}" y2="${Y(Y0)}" stroke="var(--car)" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+  o+=`<rect x="${X(HOLD[0])}" y="${Y(HOLD[3])}" width="${(HOLD[2]-HOLD[0])*k}" height="${(HOLD[3]-HOLD[1])*k}" fill="var(--tint)" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  BOLT.forEach(b=>{o+=`<rect x="${X(b[0]-12)}" y="${Y(b[1]+6)}" width="${24*k}" height="${12*k}" rx="2" fill="var(--ink)"/>`});
+  PEG.forEach(y=>{o+=`<circle cx="${X(0)}" cy="${Y(y)}" r="${Math.max(3.5,2*k)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`});
+  NUB.forEach(n=>{o+=`<circle cx="${X(n[0])}" cy="${Y(n[1])}" r="${Math.max(2.5,1.5*k)}" fill="var(--pru)"/>`});
+  MAG.forEach((p,i)=>{o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r}" fill="var(--car)"/>`;
+    if(big)o+=`<text x="${X(p[0])+r+4}" y="${Y(p[1])+5}">${i+1}</text>`});
+  o+=`<text x="${X(0)}" y="${Y(Y1)-10}" text-anchor="middle">Case seam</text>`;
+  o+=`<text x="${X(45)}" y="${Y(Y0)+20}" text-anchor="middle">Plate seam</text>`;
+  if(big){
+    o+=`<text x="${X(-85)}" y="${Y(30)}" text-anchor="middle">Left half</text>`;
+    o+=`<text x="${X(95)}" y="${Y(30)}" text-anchor="middle">Right half</text>`;
+    o+=`<text x="${X(-137.9)}" y="${Y(70)+5}" text-anchor="middle">nice!nano</text>`;
+    o+=`<text x="${X(-140)}" y="${Y(Y1)-10}" text-anchor="middle">USB-C</text>`;
+  }
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const WIRE={"keys":[{"l":"0","s":"R","r":0,"c":10,"t":false,"o":[129.35,66.36],"q":[[121.89,61.9],[135.85,61.92],[136.4,73.92],[122.44,73.9]],"a":[125.24,71.62],"b":[131.67,73.81],"w":[131.3,65.6],"stem":[128.94,69.45]},{"l":"p","s":"R","r":1,"c":10,"t":false,"o":[128.66,45.33],"q":[[121.32,39.41],[135.27,39.44],[135.56,52.89],[121.6,52.87]],"a":[124.46,49.42],"b":[130.84,51.87],"w":[130.65,42.66],"stem":[128.21,46.98]},{"l":";","s":"R","r":2,"c":10,"t":false,"o":[128.43,22.64],"q":[[121.22,15.68],[135.18,15.7],[135.17,29.7],[121.22,29.68]],"a":[124.16,25.28],"b":[130.49,27.83],"w":[130.49,18.25],"stem":[127.96,22.74]},{"l":"/","s":"R","r":3,"c":10,"t":false,"o":[128.67,-0.15],"q":[[121.61,-7.68],[135.57,-7.66],[135.28,5.93],[121.32,5.91]],"a":[124.37,0.86],"b":[130.65,3.33],"w":[130.84,-5.96],"stem":[128.22,-1.6]},{"l":"9","s":"R","r":0,"c":9,"t":false,"o":[107.75,79.42],"q":[[99.84,74.94],[113.65,74.98],[114.8,86.98],[100.99,86.94]],"a":[103.34,84.67],"b":[109.81,86.87],"w":[109.02,78.66],"stem":[106.89,82.51]},{"l":"o","s":"R","r":1,"c":9,"t":false,"o":[106.3,58.38],"q":[[98.62,52.45],[112.43,52.5],[113.03,65.96],[99.22,65.91]],"a":[101.7,62.46],"b":[108.07,64.92],"w":[107.66,55.71],"stem":[105.34,60.03]},{"l":"l","s":"R","r":2,"c":9,"t":false,"o":[105.81,35.69],"q":[[98.41,28.72],[112.22,28.77],[112.22,42.76],[98.41,42.72]],"a":[101.06,38.32],"b":[107.33,40.88],"w":[107.33,31.3],"stem":[104.82,35.79]},{"l":".","s":"R","r":3,"c":9,"t":false,"o":[106.31,12.9],"q":[[99.23,5.36],[113.04,5.41],[112.43,18.99],[98.63,18.95]],"a":[101.49,13.9],"b":[107.64,16.39],"w":[108.05,7.09],"stem":[105.35,11.45]},{"l":"]","s":"R","r":4,"c":9,"t":false,"o":[107.76,-8.44],"q":[[101.01,-16.04],[114.82,-15.99],[113.66,-3.75],[99.85,-3.79]],"a":[102.94,-9.14],"b":[108.99,-6.9],"w":[109.78,-15.28],"stem":[106.9,-11.35]},{"l":"8","s":"R","r":0,"c":8,"t":false,"o":[85.92,82.2],"q":[[77.62,77.71],[91.17,77.78],[92.92,89.78],[79.37,89.72]],"a":[81.25,87.45],"b":[87.72,89.66],"w":[86.52,81.44],"stem":[84.62,85.29]},{"l":"i","s":"R","r":1,"c":8,"t":false,"o":[83.73,61.16],"q":[[75.77,55.23],[89.33,55.29],[90.23,68.75],[76.68,68.69]],"a":[78.75,65.24],"b":[85.06,67.71],"w":[84.44,58.5],"stem":[82.28,62.81]},{"l":"k","s":"R","r":2,"c":8,"t":false,"o":[82.98,38.47],"q":[[75.46,31.49],[89.01,31.56],[89.01,45.56],[75.45,45.49]],"a":[77.79,41.1],"b":[83.94,43.67],"w":[83.94,34.09],"stem":[81.48,38.58]},{"l":",","s":"R","r":3,"c":8,"t":false,"o":[83.74,15.69],"q":[[76.69,8.13],[90.24,8.2],[89.33,21.78],[75.78,21.72]],"a":[78.43,16.68],"b":[84.41,19.17],"w":[85.04,9.88],"stem":[82.28,14.23]},{"l":"[","s":"R","r":4,"c":8,"t":false,"o":[85.94,-5.65],"q":[[79.39,-13.26],[92.94,-13.2],[91.19,-0.96],[77.63,-1.02]],"a":[80.63,-6.36],"b":[86.46,-4.11],"w":[87.66,-12.49],"stem":[84.64,-8.56]},{"l":"7","s":"R","r":0,"c":7,"t":false,"o":[66.57,79.22],"q":[[57.93,74.72],[71.13,74.8],[73.47,86.81],[60.27,86.73]],"a":[61.66,84.46],"b":[68.07,86.68],"w":[66.48,78.46],"stem":[64.83,82.31]},{"l":"u","s":"R","r":1,"c":7,"t":false,"o":[63.64,58.18],"q":[[55.47,52.23],[68.67,52.31],[69.88,65.78],[56.68,65.69]],"a":[58.33,62.25],"b":[64.54,64.73],"w":[63.71,55.51],"stem":[61.71,59.83]},{"l":"j","s":"R","r":2,"c":7,"t":false,"o":[62.64,35.49],"q":[[55.05,28.5],[68.24,28.58],[68.24,42.58],[55.04,42.5]],"a":[57.05,38.1],"b":[63.04,40.68],"w":[63.04,31.1],"stem":[60.64,35.59]},{"l":"m","s":"R","r":3,"c":7,"t":false,"o":[63.65,12.7],"q":[[56.69,5.14],[69.89,5.22],[68.67,18.81],[55.48,18.72]],"a":[57.9,13.69],"b":[63.67,16.19],"w":[64.5,6.89],"stem":[61.71,11.24]},{"l":"6","s":"R","r":0,"c":6,"t":false,"o":[46.83,79.08],"q":[[37.93,74.56],[50.67,74.67],[53.57,86.68],[40.83,86.58]],"a":[41.73,84.31],"b":[48.04,86.54],"w":[46.05,78.32],"stem":[44.67,82.16]},{"l":"y","s":"R","r":1,"c":6,"t":false,"o":[43.19,58.03],"q":[[34.87,52.07],[47.61,52.17],[49.11,65.64],[36.37,65.53]],"a":[37.59,62.09],"b":[43.64,64.58],"w":[42.62,55.37],"stem":[40.79,59.68]},{"l":"h","s":"R","r":2,"c":6,"t":false,"o":[41.96,35.34],"q":[[34.34,28.34],[47.08,28.44],[47.08,42.44],[34.34,42.33]],"a":[36.0,37.95],"b":[41.78,40.53],"w":[41.78,30.95],"stem":[39.47,35.44]},{"l":"n","s":"R","r":3,"c":6,"t":false,"o":[43.2,12.55],"q":[[36.38,4.98],[49.12,5.09],[47.62,18.66],[34.88,18.56]],"a":[37.06,13.53],"b":[42.56,16.04],"w":[43.59,6.75],"stem":[40.8,11.09]},{"l":"-","s":"R","r":0,"c":11,"t":false,"o":[150.1,66.38],"q":[[143.16,61.92],[157.15,61.92],[157.09,73.92],[143.09,73.92]],"a":[146.32,71.65],"b":[152.66,73.82],"w":[152.71,65.61],"stem":[150.15,69.47]},{"l":"=","s":"R","r":1,"c":11,"t":false,"o":[150.18,45.34],"q":[[143.22,39.44],[157.22,39.44],[157.19,52.9],[143.19,52.9]],"a":[146.42,49.44],"b":[152.76,51.88],"w":[152.78,42.67],"stem":[150.23,47.0]},{"l":"\\","s":"R","r":2,"c":11,"t":false,"o":[150.21,22.66],"q":[[143.24,15.71],[157.24,15.71],[157.24,29.71],[143.24,29.71]],"a":[146.45,25.3],"b":[152.8,27.84],"w":[152.8,18.26],"stem":[150.26,22.76]},{"l":"shift","s":"R","r":3,"c":11,"t":false,"o":[150.19,-0.13],"q":[[143.2,-7.65],[157.2,-7.65],[157.23,5.93],[143.23,5.93]],"a":[146.43,0.88],"b":[152.79,3.34],"w":[152.77,-5.95],"stem":[150.24,-1.58]},{"l":"1","s":"L","r":0,"c":1,"t":false,"o":[-129.35,66.36],"q":[[-135.85,61.92],[-121.89,61.9],[-122.44,73.9],[-136.4,73.92]],"a":[-132.84,71.64],"b":[-126.61,73.8],"w":[-126.23,65.59],"stem":[-128.94,69.45]},{"l":"q","s":"L","r":1,"c":1,"t":false,"o":[-128.66,45.33],"q":[[-135.27,39.44],[-121.32,39.41],[-121.6,52.87],[-135.56,52.89]],"a":[-132.06,49.43],"b":[-125.78,51.86],"w":[-125.59,42.65],"stem":[-128.21,46.98]},{"l":"a","s":"L","r":2,"c":1,"t":false,"o":[-128.43,22.64],"q":[[-135.18,15.7],[-121.22,15.68],[-121.22,29.68],[-135.17,29.7]],"a":[-131.76,25.29],"b":[-125.43,27.82],"w":[-125.43,18.24],"stem":[-127.96,22.74]},{"l":"z","s":"L","r":3,"c":1,"t":false,"o":[-128.67,-0.15],"q":[[-135.57,-7.66],[-121.61,-7.68],[-121.32,5.91],[-135.28,5.93]],"a":[-131.96,0.87],"b":[-125.58,3.32],"w":[-125.78,-5.97],"stem":[-128.22,-1.6]},{"l":"2","s":"L","r":0,"c":2,"t":false,"o":[-107.75,79.42],"q":[[-113.65,74.98],[-99.84,74.94],[-100.99,86.94],[-114.8,86.98]],"a":[-110.86,84.69],"b":[-104.8,86.85],"w":[-104.01,78.64],"stem":[-106.89,82.51]},{"l":"w","s":"L","r":1,"c":2,"t":false,"o":[-106.3,58.38],"q":[[-112.43,52.5],[-98.62,52.45],[-99.22,65.91],[-113.03,65.96]],"a":[-109.21,62.48],"b":[-103.06,64.91],"w":[-102.65,55.7],"stem":[-105.34,60.03]},{"l":"s","s":"L","r":2,"c":2,"t":false,"o":[-105.81,35.69],"q":[[-112.22,28.77],[-98.41,28.72],[-98.41,42.72],[-112.22,42.76]],"a":[-108.58,38.35],"b":[-102.31,40.87],"w":[-102.32,31.29],"stem":[-104.82,35.79]},{"l":"x","s":"L","r":3,"c":2,"t":false,"o":[-106.31,12.9],"q":[[-113.04,5.41],[-99.23,5.36],[-98.63,18.95],[-112.43,18.99]],"a":[-109.0,13.92],"b":[-102.63,16.37],"w":[-103.04,7.07],"stem":[-105.35,11.45]},{"l":"←","s":"L","r":4,"c":2,"t":false,"o":[-107.76,-8.44],"q":[[-114.82,-15.99],[-101.01,-16.04],[-99.85,-3.79],[-113.66,-3.75]],"a":[-110.45,-9.12],"b":[-103.98,-6.91],"w":[-104.77,-15.29],"stem":[-106.9,-11.35]},{"l":"3","s":"L","r":0,"c":3,"t":false,"o":[-85.92,82.2],"q":[[-91.17,77.78],[-77.62,77.71],[-79.37,89.72],[-92.92,89.78]],"a":[-88.63,87.49],"b":[-82.8,89.63],"w":[-81.6,81.42],"stem":[-84.62,85.29]},{"l":"e","s":"L","r":1,"c":3,"t":false,"o":[-83.73,61.16],"q":[[-89.33,55.29],[-75.77,55.23],[-76.68,68.69],[-90.23,68.75]],"a":[-86.13,65.27],"b":[-80.15,67.68],"w":[-79.53,58.47],"stem":[-82.28,62.81]},{"l":"d","s":"L","r":2,"c":3,"t":false,"o":[-82.98,38.47],"q":[[-89.01,31.56],[-75.46,31.49],[-75.45,45.49],[-89.01,45.56]],"a":[-85.17,41.13],"b":[-79.02,43.64],"w":[-79.02,34.06],"stem":[-81.48,38.58]},{"l":"c","s":"L","r":3,"c":3,"t":false,"o":[-83.74,15.69],"q":[[-90.24,8.2],[-76.69,8.13],[-75.78,21.72],[-89.33,21.78]],"a":[-85.81,16.71],"b":[-79.5,19.15],"w":[-80.12,9.85],"stem":[-82.28,14.23]},{"l":"→","s":"L","r":4,"c":3,"t":false,"o":[-85.94,-5.65],"q":[[-92.94,-13.2],[-79.39,-13.26],[-77.63,-1.02],[-91.19,-0.96]],"a":[-88.01,-6.33],"b":[-81.54,-4.13],"w":[-82.74,-12.51],"stem":[-84.64,-8.56]},{"l":"4","s":"L","r":0,"c":4,"t":false,"o":[-66.57,79.22],"q":[[-71.13,74.8],[-57.93,74.72],[-60.27,86.73],[-73.47,86.81]],"a":[-68.85,84.51],"b":[-63.29,86.65],"w":[-61.69,78.43],"stem":[-64.83,82.31]},{"l":"r","s":"L","r":1,"c":4,"t":false,"o":[-63.64,58.18],"q":[[-68.67,52.31],[-55.47,52.23],[-56.68,65.69],[-69.88,65.78]],"a":[-65.52,62.29],"b":[-59.75,64.7],"w":[-58.92,55.48],"stem":[-61.71,59.83]},{"l":"f","s":"L","r":2,"c":4,"t":false,"o":[-62.64,35.49],"q":[[-68.24,28.58],[-55.05,28.5],[-55.04,42.5],[-68.24,42.58]],"a":[-64.23,38.15],"b":[-58.25,40.65],"w":[-58.25,31.07],"stem":[-60.64,35.59]},{"l":"v","s":"L","r":3,"c":4,"t":false,"o":[-63.65,12.7],"q":[[-69.89,5.22],[-56.69,5.14],[-55.48,18.72],[-68.67,18.81]],"a":[-65.09,13.73],"b":[-58.88,16.16],"w":[-59.71,6.86],"stem":[-61.71,11.24]},{"l":"5","s":"L","r":0,"c":5,"t":false,"o":[-46.83,79.08],"q":[[-50.67,74.67],[-37.93,74.56],[-40.83,86.58],[-53.57,86.68]],"a":[-48.67,84.37],"b":[-43.42,86.5],"w":[-41.43,78.28],"stem":[-44.67,82.16]},{"l":"t","s":"L","r":1,"c":5,"t":false,"o":[-43.19,58.03],"q":[[-47.61,52.17],[-34.87,52.07],[-36.37,65.53],[-49.11,65.64]],"a":[-44.53,62.15],"b":[-39.02,64.54],"w":[-38.0,55.33],"stem":[-40.79,59.68]},{"l":"g","s":"L","r":2,"c":5,"t":false,"o":[-41.96,35.34],"q":[[-47.08,28.44],[-34.34,28.34],[-34.34,42.33],[-47.08,42.44]],"a":[-42.93,38.0],"b":[-37.15,40.5],"w":[-37.16,30.92],"stem":[-39.47,35.44]},{"l":"b","s":"L","r":3,"c":5,"t":false,"o":[-43.2,12.55],"q":[[-49.12,5.09],[-36.38,4.98],[-34.88,18.56],[-47.62,18.66]],"a":[-43.99,13.59],"b":[-37.94,16.0],"w":[-38.97,6.71],"stem":[-40.8,11.09]},{"l":"`","s":"L","r":0,"c":0,"t":false,"o":[-150.1,66.38],"q":[[-157.15,61.92],[-143.16,61.92],[-143.09,73.92],[-157.09,73.92]],"a":[-153.94,71.65],"b":[-147.58,73.82],"w":[-147.63,65.61],"stem":[-150.15,69.47]},{"l":"tab","s":"L","r":1,"c":0,"t":false,"o":[-150.18,45.34],"q":[[-157.22,39.44],[-143.22,39.44],[-143.19,52.9],[-157.19,52.9]],"a":[-154.03,49.44],"b":[-147.68,51.88],"w":[-147.7,42.67],"stem":[-150.23,47.0]},{"l":"caps","s":"L","r":2,"c":0,"t":false,"o":[-150.21,22.66],"q":[[-157.24,15.71],[-143.24,15.71],[-143.24,29.71],[-157.24,29.71]],"a":[-154.07,25.3],"b":[-147.72,27.84],"w":[-147.72,18.26],"stem":[-150.26,22.76]},{"l":"shift","s":"L","r":3,"c":0,"t":false,"o":[-150.19,-0.13],"q":[[-157.2,-7.65],[-143.2,-7.65],[-143.23,5.93],[-157.23,5.93]],"a":[-154.05,0.88],"b":[-147.71,3.34],"w":[-147.69,-5.95],"stem":[-150.24,-1.58]},{"l":"alt","s":"R","r":4,"c":7,"t":true,"o":[43.68,-14.89],"q":[[42.01,-22.7],[53.69,-17.25],[47.01,-5.16],[35.32,-10.6]],"a":[40.94,-12.26],"b":[45.03,-7.59],"w":[49.6,-15.87],"stem":[45.33,-12.97]},{"l":"fn","s":"R","r":5,"c":8,"t":true,"o":[55.28,-32.83],"q":[[53.6,-40.64],[65.29,-35.19],[58.6,-23.1],[46.92,-28.54]],"a":[52.54,-30.2],"b":[56.62,-25.53],"w":[61.2,-33.81],"stem":[56.93,-30.91]},{"l":"entr","s":"R","r":4,"c":10,"t":true,"o":[62.81,-9.06],"q":[[57.99,-16.06],[71.51,-13.68],[68.5,-0.42],[54.98,-2.8]],"a":[59.45,-5.67],"b":[65.04,-2.18],"w":[67.1,-11.25],"stem":[63.68,-7.42]},{"l":"cmd","s":"R","r":4,"c":6,"t":true,"o":[27.63,-23.62],"q":[[28.19,-31.34],[37.92,-24.53],[29.3,-13.57],[19.57,-20.38]],"a":[25.65,-21.16],"b":[28.49,-16.08],"w":[34.39,-23.58],"stem":[29.86,-21.29]},{"l":"ctrl","s":"R","r":5,"c":6,"t":true,"o":[39.72,-41.63],"q":[[40.47,-49.21],[49.99,-42.56],[41.33,-31.62],[31.82,-38.27]],"a":[37.93,-39.02],"b":[40.67,-34.02],"w":[46.6,-41.51],"stem":[42.09,-39.2]},{"l":"alt","s":"L","r":4,"c":4,"t":true,"o":[-43.68,-14.89],"q":[[-53.69,-17.25],[-42.01,-22.7],[-35.32,-10.6],[-47.01,-5.16]],"a":[-47.3,-9.29],"b":[-40.79,-9.57],"w":[-45.36,-17.85],"stem":[-45.33,-12.97]},{"l":"del","s":"L","r":5,"c":3,"t":true,"o":[-55.28,-32.83],"q":[[-65.29,-35.19],[-53.6,-40.64],[-46.92,-28.54],[-58.6,-23.1]],"a":[-58.9,-27.23],"b":[-52.38,-27.51],"w":[-56.96,-35.79],"stem":[-56.93,-30.91]},{"l":"spc","s":"L","r":4,"c":1,"t":true,"o":[-62.81,-9.06],"q":[[-71.51,-13.68],[-57.99,-16.06],[-54.98,-2.8],[-68.5,-0.42]],"a":[-66.81,-4.37],"b":[-60.13,-3.04],"w":[-62.19,-12.12],"stem":[-63.68,-7.42]},{"l":"cmd","s":"L","r":4,"c":5,"t":true,"o":[-27.63,-23.62],"q":[[-37.92,-24.53],[-28.19,-31.34],[-19.57,-20.38],[-29.3,-13.57]],"a":[-30.94,-17.45],"b":[-24.96,-18.55],"w":[-30.87,-26.05],"stem":[-29.86,-21.29]},{"l":"ctrl","s":"L","r":5,"c":5,"t":true,"o":[-39.72,-41.63],"q":[[-49.99,-42.56],[-40.47,-49.21],[-31.82,-38.27],[-41.33,-31.62]],"a":[-43.11,-35.4],"b":[-37.22,-36.44],"w":[-43.14,-43.92],"stem":[-42.09,-39.2]}],"nets":[{"id":"R0","kind":"R","i":0,"pin":"031","d":21,"p":"0.31","keys":["` (L)","1 (L)","2 (L)","3 (L)","4 (L)","5 (L)","6 (R)","7 (R)","8 (R)","9 (R)","0 (R)","- (R)"],"segs":[{"pts":[[-147.63,65.61],[-126.23,65.59]],"j":false},{"pts":[[-126.23,65.59],[-104.01,78.64]],"j":false},{"pts":[[-104.01,78.64],[-81.6,81.42]],"j":false},{"pts":[[-81.6,81.42],[-61.69,78.43]],"j":false},{"pts":[[-61.69,78.43],[-41.43,78.28]],"j":false},{"pts":[[46.05,78.32],[66.48,78.46]],"j":false},{"pts":[[66.48,78.46],[86.52,81.44]],"j":false},{"pts":[[86.52,81.44],[109.02,78.66]],"j":false},{"pts":[[109.02,78.66],[131.3,65.6]],"j":false},{"pts":[[131.3,65.6],[152.71,65.61]],"j":false},{"pts":[[-41.43,78.28],[-12.0,20.0],[12.0,20.0],[46.05,78.32]],"j":true}],"run":{"pts":[[-126.23,65.59],[-132.69,67.84]],"mm":60,"frm":"1 (L)"},"wire":500,"bare":290,"hop":210,"strand":0,"sleeves":0},{"id":"R1","kind":"R","i":1,"pin":"029","d":20,"p":"0.29","keys":["tab (L)","q (L)","w (L)","e (L)","r (L)","t (L)","y (R)","u (R)","i (R)","o (R)","p (R)","= (R)"],"segs":[{"pts":[[-147.7,42.67],[-125.59,42.65]],"j":false},{"pts":[[-125.59,42.65],[-102.65,55.7]],"j":false},{"pts":[[-102.65,55.7],[-79.53,58.47]],"j":false},{"pts":[[-79.53,58.47],[-58.92,55.48]],"j":false},{"pts":[[-58.92,55.48],[-38.0,55.33]],"j":false},{"pts":[[42.62,55.37],[63.71,55.51]],"j":false},{"pts":[[63.71,55.51],[84.44,58.5]],"j":false},{"pts":[[84.44,58.5],[107.66,55.71]],"j":false},{"pts":[[107.66,55.71],[130.65,42.66]],"j":false},{"pts":[[130.65,42.66],[152.78,42.67]],"j":false},{"pts":[[-38.0,55.33],[-12.0,17.8],[12.0,17.8],[42.62,55.37]],"j":true}],"run":{"pts":[[-125.59,42.65],[-132.69,65.3]],"mm":80,"frm":"q (L)"},"wire":460,"bare":300,"hop":160,"strand":0,"sleeves":0},{"id":"R2","kind":"R","i":2,"pin":"002","d":19,"p":"0.02","keys":["caps (L)","a (L)","s (L)","d (L)","f (L)","g (L)","h (R)","j (R)","k (R)","l (R)","; (R)","\\ (R)"],"segs":[{"pts":[[-147.72,18.26],[-125.43,18.24]],"j":false},{"pts":[[-125.43,18.24],[-102.32,31.29]],"j":false},{"pts":[[-102.32,31.29],[-79.02,34.06]],"j":false},{"pts":[[-79.02,34.06],[-58.25,31.07]],"j":false},{"pts":[[-58.25,31.07],[-37.16,30.92]],"j":false},{"pts":[[41.78,30.95],[63.04,31.1]],"j":false},{"pts":[[63.04,31.1],[83.94,34.09]],"j":false},{"pts":[[83.94,34.09],[107.33,31.3]],"j":false},{"pts":[[107.33,31.3],[130.49,18.25]],"j":false},{"pts":[[130.49,18.25],[152.8,18.26]],"j":false},{"pts":[[-37.16,30.92],[-12.0,15.6],[12.0,15.6],[41.78,30.95]],"j":true}],"run":{"pts":[[-102.32,31.29],[-132.69,62.76]],"mm":100,"frm":"s (L)"},"wire":420,"bare":300,"hop":120,"strand":0,"sleeves":0},{"id":"R3","kind":"R","i":3,"pin":"115","d":18,"p":"1.15","keys":["shift (L)","z (L)","x (L)","c (L)","v (L)","b (L)","n (R)","m (R)",", (R)",". (R)","/ (R)","shift (R)"],"segs":[{"pts":[[-147.69,-5.95],[-125.78,-5.97]],"j":false},{"pts":[[-125.78,-5.97],[-103.04,7.07]],"j":false},{"pts":[[-103.04,7.07],[-80.12,9.85]],"j":false},{"pts":[[-80.12,9.85],[-59.71,6.86]],"j":false},{"pts":[[-59.71,6.86],[-38.97,6.71]],"j":false},{"pts":[[43.59,6.75],[64.5,6.89]],"j":false},{"pts":[[64.5,6.89],[85.04,9.88]],"j":false},{"pts":[[85.04,9.88],[108.05,7.09]],"j":false},{"pts":[[108.05,7.09],[130.84,-5.96]],"j":false},{"pts":[[130.84,-5.96],[152.77,-5.95]],"j":false},{"pts":[[-38.97,6.71],[-12.0,13.4],[12.0,13.4],[43.59,6.75]],"j":true}],"run":{"pts":[[-103.04,7.07],[-132.69,60.22]],"mm":120,"frm":"x (L)"},"wire":410,"bare":290,"hop":120,"strand":0,"sleeves":0},{"id":"R4","kind":"R","i":4,"pin":"113","d":15,"p":"1.13","keys":["← (L)","→ (L)","spc (L)","alt (L)","cmd (L)","cmd (R)","alt (R)","entr (R)","[ (R)","] (R)"],"segs":[{"pts":[[-104.77,-15.29],[-82.74,-12.51]],"j":false},{"pts":[[-82.74,-12.51],[-62.19,-12.12]],"j":false},{"pts":[[-62.19,-12.12],[-45.36,-17.85]],"j":false},{"pts":[[-45.36,-17.85],[-30.87,-26.05]],"j":false},{"pts":[[34.39,-23.58],[49.6,-15.87]],"j":false},{"pts":[[49.6,-15.87],[67.1,-11.25]],"j":false},{"pts":[[67.1,-11.25],[87.66,-12.49]],"j":false},{"pts":[[87.66,-12.49],[109.78,-15.28]],"j":false},{"pts":[[-30.87,-26.05],[-12.0,11.2],[12.0,11.2],[34.39,-23.58]],"j":true}],"run":{"pts":[[-104.77,-15.29],[-132.69,57.68]],"mm":140,"frm":"← (L)"},"wire":350,"bare":210,"hop":140,"strand":0,"sleeves":0},{"id":"R5","kind":"R","i":5,"pin":"111","d":14,"p":"1.11","keys":["del (L)","ctrl (L)","ctrl (R)","fn (R)"],"segs":[{"pts":[[-56.96,-35.79],[-43.14,-43.92]],"j":false},{"pts":[[46.6,-41.51],[61.2,-33.81]],"j":false},{"pts":[[-43.14,-43.92],[-12.0,9.0],[12.0,9.0],[46.6,-41.51]],"j":true}],"run":{"pts":[[-56.96,-35.79],[-132.69,55.14]],"mm":190,"frm":"del (L)"},"wire":260,"bare":70,"hop":190,"strand":0,"sleeves":0},{"id":"C0","kind":"C","i":0,"pin":"006","d":1,"p":"0.06","keys":["` (L)","tab (L)","caps (L)","shift (L)"],"segs":[{"pts":[[-153.94,71.65],[-154.03,49.44]],"j":false},{"pts":[[-154.03,49.44],[-154.07,25.3]],"j":false},{"pts":[[-154.07,25.3],[-154.05,0.88]],"j":false}],"run":{"pts":[[-153.94,71.65],[-148.06,78.0]],"mm":70,"frm":"` (L)"},"wire":120,"bare":0,"hop":0,"strand":120,"sleeves":0},{"id":"C1","kind":"C","i":1,"pin":"008","d":0,"p":"0.08","keys":["1 (L)","q (L)","a (L)","z (L)","spc (L)"],"segs":[{"pts":[[-132.84,71.64],[-132.06,49.43]],"j":false},{"pts":[[-132.06,49.43],[-131.76,25.29]],"j":false},{"pts":[[-131.76,25.29],[-131.96,0.87]],"j":false},{"pts":[[-131.96,0.87],[-66.81,-4.37]],"j":true}],"run":{"pts":[[-132.84,71.64],[-148.06,75.46]],"mm":70,"frm":"1 (L)"},"wire":200,"bare":0,"hop":0,"strand":200,"sleeves":0},{"id":"C2","kind":"C","i":2,"pin":"017","d":2,"p":"0.17","keys":["2 (L)","w (L)","s (L)","x (L)","← (L)"],"segs":[{"pts":[[-110.86,84.69],[-109.21,62.48]],"j":false},{"pts":[[-109.21,62.48],[-108.58,38.35]],"j":false},{"pts":[[-108.58,38.35],[-109.0,13.92]],"j":false},{"pts":[[-109.0,13.92],[-110.45,-9.12]],"j":false}],"run":{"pts":[[-109.21,62.48],[-148.06,67.84]],"mm":90,"frm":"w (L)"},"wire":150,"bare":0,"hop":0,"strand":150,"sleeves":0},{"id":"C3","kind":"C","i":3,"pin":"020","d":3,"p":"0.20","keys":["3 (L)","e (L)","d (L)","c (L)","→ (L)","del (L)"],"segs":[{"pts":[[-88.63,87.49],[-86.13,65.27]],"j":false},{"pts":[[-86.13,65.27],[-85.17,41.13]],"j":false},{"pts":[[-85.17,41.13],[-85.81,16.71]],"j":false},{"pts":[[-85.81,16.71],[-88.01,-6.33]],"j":false},{"pts":[[-88.01,-6.33],[-58.9,-27.23]],"j":true}],"run":{"pts":[[-86.13,65.27],[-148.06,65.3]],"mm":120,"frm":"e (L)"},"wire":190,"bare":0,"hop":0,"strand":190,"sleeves":0},{"id":"C4","kind":"C","i":4,"pin":"022","d":4,"p":"0.22","keys":["4 (L)","r (L)","f (L)","v (L)","alt (L)"],"segs":[{"pts":[[-68.85,84.51],[-65.52,62.29]],"j":false},{"pts":[[-65.52,62.29],[-64.23,38.15]],"j":false},{"pts":[[-64.23,38.15],[-65.09,13.73]],"j":false},{"pts":[[-65.09,13.73],[-47.3,-9.29]],"j":false}],"run":{"pts":[[-65.52,62.29],[-148.06,62.76]],"mm":150,"frm":"r (L)"},"wire":150,"bare":0,"hop":0,"strand":150,"sleeves":0},{"id":"C5","kind":"C","i":5,"pin":"024","d":5,"p":"0.24","keys":["5 (L)","t (L)","g (L)","b (L)","cmd (L)","ctrl (L)"],"segs":[{"pts":[[-48.67,84.37],[-44.53,62.15]],"j":false},{"pts":[[-44.53,62.15],[-42.93,38.0]],"j":false},{"pts":[[-42.93,38.0],[-43.99,13.59]],"j":false},{"pts":[[-43.99,13.59],[-30.94,-17.45]],"j":true},{"pts":[[-30.94,-17.45],[-43.11,-35.4]],"j":false}],"run":{"pts":[[-44.53,62.15],[-148.06,60.22]],"mm":180,"frm":"t (L)"},"wire":190,"bare":0,"hop":0,"strand":190,"sleeves":0},{"id":"C6","kind":"C","i":6,"pin":"100","d":6,"p":"1.00","keys":["6 (R)","y (R)","h (R)","n (R)","cmd (R)","ctrl (R)"],"segs":[{"pts":[[41.73,84.31],[37.59,62.09]],"j":false},{"pts":[[37.59,62.09],[36.0,37.95]],"j":false},{"pts":[[36.0,37.95],[37.06,13.53]],"j":false},{"pts":[[37.06,13.53],[25.65,-21.16]],"j":true},{"pts":[[25.65,-21.16],[37.93,-39.02]],"j":false}],"run":{"pts":[[37.06,13.53],[12.0,16.8],[-12.0,16.8],[-148.06,57.68]],"mm":290,"frm":"n (R)"},"wire":190,"bare":0,"hop":0,"strand":190,"sleeves":0},{"id":"C7","kind":"C","i":7,"pin":"011","d":7,"p":"0.11","keys":["alt (R)","m (R)","j (R)","u (R)","7 (R)"],"segs":[{"pts":[[40.94,-12.26],[57.9,13.69]],"j":true},{"pts":[[57.9,13.69],[57.05,38.1]],"j":false},{"pts":[[57.05,38.1],[58.33,62.25]],"j":false},{"pts":[[58.33,62.25],[61.66,84.46]],"j":false}],"run":{"pts":[[40.94,-12.26],[12.0,14.6],[-12.0,14.6],[-148.06,55.14]],"mm":300,"frm":"alt (R)"},"wire":160,"bare":0,"hop":0,"strand":160,"sleeves":0},{"id":"C8","kind":"C","i":8,"pin":"104","d":8,"p":"1.04","keys":["fn (R)","[ (R)",", (R)","k (R)","i (R)","8 (R)"],"segs":[{"pts":[[52.54,-30.2],[80.63,-6.36]],"j":true},{"pts":[[80.63,-6.36],[78.43,16.68]],"j":false},{"pts":[[78.43,16.68],[77.79,41.1]],"j":false},{"pts":[[77.79,41.1],[78.75,65.24]],"j":false},{"pts":[[78.75,65.24],[81.25,87.45]],"j":false}],"run":{"pts":[[52.54,-30.2],[12.0,12.4],[-12.0,12.4],[-148.06,52.6]],"mm":330,"frm":"fn (R)"},"wire":190,"bare":0,"hop":0,"strand":190,"sleeves":0},{"id":"C9","kind":"C","i":9,"pin":"106","d":9,"p":"1.06","keys":["9 (R)","o (R)","l (R)",". (R)","] (R)"],"segs":[{"pts":[[103.34,84.67],[101.7,62.46]],"j":false},{"pts":[[101.7,62.46],[101.06,38.32]],"j":false},{"pts":[[101.06,38.32],[101.49,13.9]],"j":false},{"pts":[[101.49,13.9],[102.94,-9.14]],"j":false}],"run":{"pts":[[101.49,13.9],[12.0,10.2],[-12.0,10.2],[-148.06,50.06]],"mm":370,"frm":". (R)"},"wire":150,"bare":0,"hop":0,"strand":150,"sleeves":0},{"id":"C10","kind":"C","i":10,"pin":"009","d":10,"p":"0.09","keys":["entr (R)","/ (R)","; (R)","p (R)","0 (R)"],"segs":[{"pts":[[59.45,-5.67],[124.37,0.86]],"j":true},{"pts":[[124.37,0.86],[124.16,25.28]],"j":false},{"pts":[[124.16,25.28],[124.46,49.42]],"j":false},{"pts":[[124.46,49.42],[125.24,71.62]],"j":false}],"run":{"pts":[[59.45,-5.67],[12.0,8.0],[-12.0,8.0],[-132.69,50.06]],"mm":300,"frm":"entr (R)"},"wire":200,"bare":0,"hop":0,"strand":200,"sleeves":0},{"id":"C11","kind":"C","i":11,"pin":"010","d":16,"p":"0.10","keys":["- (R)","= (R)","\\ (R)","shift (R)"],"segs":[{"pts":[[146.32,71.65],[146.42,49.44]],"j":false},{"pts":[[146.42,49.44],[146.45,25.3]],"j":false},{"pts":[[146.45,25.3],[146.43,0.88]],"j":false}],"run":{"pts":[[146.43,0.88],[12.0,5.8],[-12.0,5.8],[-132.69,52.6]],"mm":410,"frm":"shift (R)"},"wire":120,"bare":0,"hop":0,"strand":120,"sleeves":0}],"pins":[{"side":"L","i":0,"name":"B-","d":null,"p":"","net":"","x":-148.06,"y":80.54},{"side":"L","i":1,"name":"006","d":1,"p":"0.06","net":"C0","x":-148.06,"y":78.0},{"side":"L","i":2,"name":"008","d":0,"p":"0.08","net":"C1","x":-148.06,"y":75.46},{"side":"L","i":3,"name":"GND","d":null,"p":"","net":"","x":-148.06,"y":72.92},{"side":"L","i":4,"name":"GND","d":null,"p":"","net":"","x":-148.06,"y":70.38},{"side":"L","i":5,"name":"017","d":2,"p":"0.17","net":"C2","x":-148.06,"y":67.84},{"side":"L","i":6,"name":"020","d":3,"p":"0.20","net":"C3","x":-148.06,"y":65.3},{"side":"L","i":7,"name":"022","d":4,"p":"0.22","net":"C4","x":-148.06,"y":62.76},{"side":"L","i":8,"name":"024","d":5,"p":"0.24","net":"C5","x":-148.06,"y":60.22},{"side":"L","i":9,"name":"100","d":6,"p":"1.00","net":"C6","x":-148.06,"y":57.68},{"side":"L","i":10,"name":"011","d":7,"p":"0.11","net":"C7","x":-148.06,"y":55.14},{"side":"L","i":11,"name":"104","d":8,"p":"1.04","net":"C8","x":-148.06,"y":52.6},{"side":"L","i":12,"name":"106","d":9,"p":"1.06","net":"C9","x":-148.06,"y":50.06},{"side":"R","i":0,"name":"B+","d":null,"p":"","net":"","x":-132.69,"y":80.54},{"side":"R","i":1,"name":"RAW","d":null,"p":"","net":"","x":-132.69,"y":78.0},{"side":"R","i":2,"name":"GND","d":null,"p":"","net":"","x":-132.69,"y":75.46},{"side":"R","i":3,"name":"RST","d":null,"p":"","net":"","x":-132.69,"y":72.92},{"side":"R","i":4,"name":"VCC","d":null,"p":"","net":"","x":-132.69,"y":70.38},{"side":"R","i":5,"name":"031","d":21,"p":"0.31","net":"R0","x":-132.69,"y":67.84},{"side":"R","i":6,"name":"029","d":20,"p":"0.29","net":"R1","x":-132.69,"y":65.3},{"side":"R","i":7,"name":"002","d":19,"p":"0.02","net":"R2","x":-132.69,"y":62.76},{"side":"R","i":8,"name":"115","d":18,"p":"1.15","net":"R3","x":-132.69,"y":60.22},{"side":"R","i":9,"name":"113","d":15,"p":"1.13","net":"R4","x":-132.69,"y":57.68},{"side":"R","i":10,"name":"111","d":14,"p":"1.11","net":"R5","x":-132.69,"y":55.14},{"side":"R","i":11,"name":"010","d":16,"p":"0.10","net":"C11","x":-132.69,"y":52.6},{"side":"R","i":12,"name":"009","d":10,"p":"0.09","net":"C10","x":-132.69,"y":50.06}]};
+const KEYS=WIRE.keys,NETS=WIRE.nets,PINS=WIRE.pins;
+const RP=[21,20,19,18,15,14],CP=[1,0,2,3,4,5,6,7,8,9,10,16];
+const NRF={0:'0.08',1:'0.06',2:'0.17',3:'0.20',4:'0.22',5:'0.24',6:'1.00',7:'0.11',8:'1.04',9:'1.06',10:'0.09',14:'1.11',15:'1.13',16:'0.10',18:'1.15',19:'0.02',20:'0.29',21:'0.31'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRID=[0,1,2,3,4,5].map(r=>Array.from({length:12},(_,c)=>KEYS.find(k=>k.r===r&&k.c===c)));
+let h='<thead><tr><th></th><th></th>'+CP.map((_,i)=>`<th>C${i}</th>`).join('')+'</tr><tr><th></th><th></th>'+CP.map(p=>`<th class="pin">${NRF[p].replace('.','')}<br>D${p}</th>`).join('')+'</tr></thead><tbody>';
+h+=GRID.map((r,i)=>`<tr><th>R${i}</th><th class="pin">${NRF[RP[i]].replace('.','')}<br>D${RP[i]}</th>`+r.map(k=>k?`<td class="${k.s==='L'?'l':'r'}${k.t?' t':''}">${esc(k.l)}</td>`:'<td class="e"></td>').join('')+'</tr>').join('');
+document.getElementById('matrix').innerHTML=h+'</tbody>';
+
+/* keymap cheatsheet: bindings in matrix-transform order, from dactyl_unibody.keymap */
+{
+  const B=['`','1','2','3','4','5','6','7','8','9','0','-', 'tab','q','w','e','r','t','y','u','i','o','p','=',
+    'caps','a','s','d','f','g','h','j','k','l',';','\\', 'shift','z','x','c','v','b','n','m',',','.','/','shift',
+    'space','←','→','alt','cmd','cmd','alt','[',']','enter', 'del','ctrl','ctrl','fn'];
+  const F=['esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11', 'boot','','','','','','','','up','','','F12',
+    '','','','','','','','left','down','right','quote','studio', '','','','','','','','','','','','',
+    '','home','end','','','','','','','', 'fwd del','','',''];
+  const ks=[...KEYS].sort((a,b)=>a.r-b.r||a.c-b.c),S=8.5;
+  let o='';
+  ks.forEach((k,i)=>{
+    const [x,y]=[k.o[0],-k.o[1]],[q0,q1]=k.q,a=Math.atan2(-(q1[1]-q0[1]),q1[0]-q0[0])*180/Math.PI,fn=B[i]==='fn',home='fj'.includes(B[i]);
+    o+=`<g transform="translate(${x} ${y}) rotate(${a.toFixed(2)})"${fn?' class="fnk"':''}><rect x="${-S}" y="${-S}" width="${2*S}" height="${2*S}" rx="2" fill="${fn?'var(--pru)':'var(--tint)'}" stroke="${fn?'var(--pru)':'var(--rule)'}" stroke-width=".5"/>`+
+      (home?`<rect x="-2" y="5.6" width="4" height=".7" rx=".35" fill="var(--mute)"/>`:'')+
+      `<text y="${F[i]?-2.4:0}">${esc(B[i])}</text>`+(F[i]?`<text class="f" y="3">${esc(F[i])}</text>`:'')+'</g>';
+  });
+  const km=document.getElementById('kmap');km.setAttribute('viewBox','-162 -93 324 145');km.innerHTML=o;
+}
+
+/* cut list */
+{
+  const mm=v=>v?`${v} mm`:'—';
+  const rows=NETS.map(n=>`<tr><td>${n.id}</td><td>${n.pin} <span class="sub">D${n.d}</span></td><td>${esc(n.keys.length)}</td><td class="n">${n.kind==='R'?`${n.bare} mm bare`:`${n.strand} mm black`}</td><td class="n">${n.kind==='R'?(n.hop?`${n.hop} mm red`:'—'):'in one piece'}</td><td class="n">${n.run.mm} mm red</td><td>${esc(n.run.frm)}</td></tr>`).join('');
+  const sum=f=>NETS.reduce((a,n)=>a+f(n),0),m=v=>(v/1000).toFixed(1)+' m';
+  const bare=sum(n=>n.bare),red=sum(n=>n.hop+n.run.mm),black=sum(n=>n.strand);
+  document.getElementById('cuts').innerHTML='<thead><tr><th>Wire</th><th>Pin</th><th>Keys</th><th class="n">Along the keys</th><th class="n">Long hops</th><th class="n">Run to controller</th><th>Run starts at</th></tr></thead><tbody>'+rows+
+    `<tr><td><b>Total</b></td><td></td><td>62</td><td class="n"><b>${m(bare)} bare</b></td><td class="n" colspan="3"><b>red ${m(red)}, black ${m(black)}</b>, runs included</td></tr></tbody>`;
+}
+
+/* wiring map */
+const wm=document.getElementById('wmap'),info=document.getElementById('netinfo'),chips=document.getElementById('chips');
+let view='below',sel='all';
+try{view=localStorage.getItem('dactyl-view')||view;sel=localStorage.getItem('dactyl-net')||sel}catch(e){}
+if(sel!=='all'&&!NETS.some(n=>n.id===sel))sel='all';
+chips.innerHTML=['all',...NETS.map(n=>n.id)].map(id=>`<button type="button" data-n="${id}">${id==='all'?'All':id}</button>`).join('');
+const keyIn=(k,n)=>n.kind==='R'?k.r===n.i:k.c===n.i;
+const drawMap=()=>{
+  const W=wm.clientWidth,H=wm.clientHeight;if(!W||!H)return;
+  const X0=-172,X1=172,Y0=-64,Y1=110,mg=10;
+  const k=Math.min((W-2*mg)/(X1-X0),(H-2*mg)/(Y1-Y0));
+  const ox=(W-(X1-X0)*k)/2,oy=(H-(Y1-Y0)*k)/2,m=view==='below'?-1:1;
+  const X=x=>(ox+(m*x-X0)*k).toFixed(1),Y=y=>(oy+(Y1-y)*k).toFixed(1);
+  const pl=a=>a.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+  const big=W>=560,net=NETS.find(n=>n.id===sel);
+  let o='';
+  for(const nm of ['case_left','case_right'])o+=`<polygon points="${pl(OL[nm])}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>`;
+  const hx=[X(HOLD[0]),X(HOLD[2])].map(Number);
+  o+=`<rect x="${Math.min(...hx)}" y="${Y(HOLD[3])}" width="${Math.abs(hx[1]-hx[0])}" height="${((HOLD[3]-HOLD[1])*k).toFixed(1)}" fill="var(--tint)" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  for(const q of KEYS){
+    const on=net&&keyIn(q,net);
+    o+=`<polygon points="${pl(q.q)}" fill="${on?(net.kind==='R'?'var(--pr)':'var(--pl)'):'var(--bg)'}" stroke="var(--mute)" stroke-width="1"/>`;
+  }
+  const lw=Math.max(1.6,k*.9);
+  for(const n of NETS){
+    const c=n.kind==='R'?'var(--cu)':'var(--blk)',a=sel==='all'||sel===n.id?1:.1,w=sel===n.id?lw*1.9:lw;
+    o+=`<g opacity="${a}">`;
+    if(n.kind==='C')for(const s of n.segs)o+=`<polyline points="${pl(s.pts)}" fill="none" stroke="var(--halo)" stroke-width="${(w+1.6).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"${s.j?' stroke-dasharray="7 5"':''}/>`;
+    for(const s of n.segs)o+=`<polyline points="${pl(s.pts)}" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"${s.j?' stroke-dasharray="7 5"':''}/>`;
+    o+=`<polyline points="${pl(n.run.pts)}" fill="none" stroke="var(--run)" stroke-width="${(w*.7).toFixed(1)}" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>`;
+    o+='</g>';
+  }
+  if(net){
+    for(const q of KEYS.filter(q=>keyIn(q,net))){const p=net.kind==='R'?q.w:q.a;o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(2.5,k*1.2).toFixed(1)}" fill="${net.kind==='R'?'var(--cu)':'var(--blk)'}" stroke="var(--halo)"/>`}
+  }
+  for(const p of PINS){
+    const on=p.net&&(sel==='all'||sel===p.net),c=!p.net?'none':p.net[0]==='R'?'var(--cu)':'var(--blk)';
+    o+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${Math.max(1.8,k*.75).toFixed(1)}" fill="${on?c:'none'}" stroke="var(--mute)" stroke-width=".8"/>`;
+  }
+  if(k>=1.5)for(const q of KEYS)o+=`<text x="${X(q.o[0])}" y="${(+Y(q.o[1])+4).toFixed(1)}" text-anchor="middle" class="kl">${esc(q.l)}</text>`;
+  if(big){
+    for(const n of NETS){
+      const ks=KEYS.filter(q=>keyIn(q,n));if(!ks.length)continue;
+      let x,y;
+      if(n.kind==='C'){const t=ks.filter(q=>!q.t).reduce((a,b)=>a.o[1]>b.o[1]?a:b);x=t.o[0];y=t.o[1]+12.5}
+      else if(n.i<4){const t=ks.reduce((a,b)=>a.o[0]<b.o[0]?a:b);x=t.o[0]-14;y=t.o[1]-1.5}
+      else{const L=ks.filter(q=>q.s==='L'),t=(n.i===5&&L.find(q=>q.l==='del'))||L.reduce((a,b)=>a.o[0]<b.o[0]?a:b,L[0]);if(!t)continue;x=t.o[0]-14;y=t.o[1]-1.5}
+      const op=sel==='all'||sel===n.id?1:.25;
+      o+=`<text x="${X(x)}" y="${(+Y(y)+5).toFixed(1)}" text-anchor="middle" opacity="${op}" style="font-weight:600;fill:${n.kind==='R'?'var(--cu)':'var(--blkt)'}">${n.id}</text>`;
+    }
+    o+=`<text x="${X(-60)}" y="${Y(Y1)+16}" text-anchor="middle">Left half</text><text x="${X(60)}" y="${Y(Y1)+16}" text-anchor="middle">Right half</text>`;
+    o+=`<text x="${X(-137.9)}" y="${Y(HOLD[3])-7}" text-anchor="middle">Controller</text>`;
+    o+=`<text x="${X(0)}" y="${Y(Y0)-4}" text-anchor="middle" class="sub">Front edge</text>`;
+  }
+  wm.innerHTML=o;
+};
+const showInfo=()=>{
+  const n=NETS.find(n=>n.id===sel);
+  info.textContent=n?`${n.id} goes to pin ${n.pin} (D${n.d}) and joins ${n.keys.length} keys: ${n.keys.join(', ')}. Along the keys: ${n.kind==='R'?`${n.bare} mm of bare copper and ${n.hop} mm of red links`:`one ${n.strand} mm piece of black stranded, bared at each pin A`}. Run to the controller: ${n.run.mm} mm of red, starting at ${n.run.frm}.`
+    :'All 18 wires. Pick one to see only it, its keys and its run to the controller.';
+};
+const sync=()=>{
+  for(const b of chips.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.n===sel);
+  document.getElementById('v-below').setAttribute('aria-pressed',view==='below');
+  document.getElementById('v-above').setAttribute('aria-pressed',view==='above');
+  try{localStorage.setItem('dactyl-view',view);localStorage.setItem('dactyl-net',sel)}catch(e){}
+  showInfo();drawMap();
+};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.n;sync()});
+document.getElementById('v-below').addEventListener('click',()=>{view='below';sync()});
+document.getElementById('v-above').addEventListener('click',()=>{view='above';sync()});
+const wro=new ResizeObserver(drawMap);wro.observe(wm);
+sync();
+
+/* controller pinout */
+{
+  const po=document.getElementById('pinout');
+  const bx=255,bw=130,by=58,bh=356,y0=80,pitch=26;
+  let o=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="var(--tint)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  o+=`<rect x="${bx+bw/2-34}" y="${by-14}" width="68" height="40" rx="7" fill="#b9bec7" stroke="var(--ink)"/>`;
+  o+=`<text x="${bx+bw/2}" y="${by+50}" text-anchor="middle">USB-C</text>`;
+  o+=`<rect x="${bx+38}" y="${by+150}" width="54" height="54" rx="3" fill="none" stroke="var(--mute)"/><text x="${bx+bw/2}" y="${by+232}" text-anchor="middle" class="kl">nRF52840</text>`;
+  for(const p of PINS){
+    const L=p.side==='L',x=L?bx+14:bx+bw-14,y=y0+p.i*pitch;
+    const c=!p.net?'#8a909c':p.net[0]==='R'?'var(--cu)':'var(--blk)';
+    o+=`<circle cx="${x}" cy="${y}" r="7" fill="#c08a3e" stroke="var(--ink)"/><circle cx="${x}" cy="${y}" r="2.5" fill="var(--bg)"/>`;
+    o+=`<text x="${L?bx-12:bx+bw+12}" y="${y+5}" text-anchor="${L?'end':'start'}">${esc(p.name)}${p.d!=null?`<tspan style="fill:var(--mute)"> · D${p.d}</tspan>`:''}</text>`;
+    const cx=L?bx-176:bx+bw+128;
+    o+=p.net?`<rect x="${cx}" y="${y-11}" width="48" height="22" rx="11" fill="${c}" stroke="var(--halo)"/><text x="${cx+24}" y="${y+5}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:600">${p.net}</text>`
+      :`<text x="${cx+24}" y="${y+5}" text-anchor="middle" style="fill:var(--mute)">—</text>`;
+  }
+  for(const dx of [-26,0,26])o+=`<circle cx="${bx+bw/2+dx}" cy="${y0+11.3*pitch}" r="6" fill="#c08a3e" stroke="var(--ink)"/><circle cx="${bx+bw/2+dx}" cy="${y0+11.3*pitch}" r="2.2" fill="var(--bg)"/>`;
+  po.innerHTML=o;
+}
+
+/* firmware */
+const DN={'\\':'bslash','`':'grave','←':'left','→':'right',';':'semi',',':'comma','.':'dot','/':'slash','-':'minus','=':'equal','[':'lbkt',']':'rbkt'};
+const tmap=GRID.map((r,i)=>{const ks=r.filter(Boolean);return '            '+ks.map(k=>`RC(${i},${k.c})`).join(' ')+'   // '+ks.map(k=>DN[k.l]||k.l).join(' ')}).join('\n');
+const dts=`#include <dt-bindings/zmk/matrix_transform.h>
+
+/* C10 and C11 are on P0.09 / P0.10, the NFC pins: free them as GPIOs */
+&uicr {
+    nfct-pins-as-gpios;
+};
+
+/ {
+    chosen {
+        zmk,kscan = &kscan0;
+        zmk,matrix-transform = &default_transform;
+    };
+
+    /* keymap bindings go in this order: 12, 12, 12, 12, 10, 4 keys */
+    default_transform: keymap_transform_0 {
+        compatible = "zmk,matrix-transform";
+        columns = <12>;
+        rows = <6>;
+        map = <
+${tmap}
+        >;
+    };
+
+    kscan0: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        diode-direction = "col2row";
+        wakeup-source;
+        row-gpios
+            = ${RP.map(p=>`<&pro_micro ${p} (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>`).join('\n            , ')}
+            ;
+        col-gpios
+            = ${CP.map(p=>`<&pro_micro ${p} GPIO_ACTIVE_HIGH>`).join('\n            , ')}
+            ;
+    };
+};`;
+
+const pre=document.getElementById('dts');pre.textContent=dts;
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(dts);btn.textContent='Copied'}catch(e){btn.textContent='Select and copy'}setTimeout(()=>btn.textContent='Copy',1800)});
+}
+</script>
+</body>
+</html>
