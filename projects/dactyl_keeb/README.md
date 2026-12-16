@@ -15,7 +15,7 @@ magnet pockets line up, and the key area is unchanged. The results are in `out/R
 
 ## Build it
 
-Open **`assembly-guide.html`** in a browser (download it first; GitHub only shows its source). It covers:
+Open the **[assembly guide](https://lhansen-dev.github.io/3d-printing/projects/dactyl_keeb/assembly-guide.html)** (source: `assembly-guide.html`). It covers:
 
 1. The parts and hardware list
 2. Gluing the plate, the magnets (with polarity) and the case
@@ -50,7 +50,7 @@ printed upside down, and 2 homing).
 sh projects/dactyl_keeb/zmk/build.sh    # needs Docker (e.g. `colima start`); writes out/dactyl_unibody.uf2
 ```
 
-Double-tap RST (or press **fn + tab**) and copy the `.uf2` onto the drive that appears. `zmk/keytest.html` is a key
+Double-tap RST (or press **fn + tab**) and copy the `.uf2` onto the drive that appears. [`zmk/keytest.html`](https://lhansen-dev.github.io/3d-printing/projects/dactyl_keeb/zmk/keytest.html) is a key
 tester page. Remap keys live at [zmk.studio](https://zmk.studio) after unlocking with **fn + \\**.
 
 On this build's SuperMini, P0.10 is dead, so column 11 is wired to P1.01. If your controller is fine, you can use the
